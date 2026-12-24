@@ -58,7 +58,7 @@ private final class IncomingFile {
                           userInfo: [NSLocalizedDescriptionKey: "临时接收文件未打开"])
         }
         try handle.write(contentsOf: data)
-        hasher.update(data: data)
+        hasher.update(data)
         received += Int64(data.count)
         nextIndex += 1
     }
