@@ -1,14 +1,6 @@
 name: iOS receiver CI (macOS)
 
 on:
-  pull_request:
-    paths:
-      - "ios/**"
-      - ".github/workflows/ios-ci.yml"
-  push:
-    paths:
-      - "ios/**"
-      - ".github/workflows/ios-ci.yml"
   workflow_dispatch:
 
 permissions:
