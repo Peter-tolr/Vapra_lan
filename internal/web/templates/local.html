@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vapra LAN · 本机二维码</title>
+  <link rel="stylesheet" href="/assets/app.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%23146b46'/%3E%3Cpath%20d='M16%206l8%204v7c0%205-3.4%208-8%209-4.6-1-8-4-8-9v-7z'%20fill='%23fff'/%3E%3C/svg%3E">
+</head>
+<body class="local-shell" data-mode="{{.Mode}}">
+  <main class="local-card">
+    <header class="page-head">
+      <p class="eyebrow">Vapra LAN</p>
+      <h1>{{if .Integrated}}局域网双向传输{{else}}手机扫码上传{{end}}</h1>
+      <p class="lede">{{if .RemoteMode}}当前为远程模式：手机经加密中继上传，局域网直连入口已关闭。{{else}}手机与电脑连接同一个局域网 Wi-Fi，再扫描二维码。{{end}}</p>
+      <p class="mode-line" id="mode-line">当前传输模式：<strong>{{.ModeLabel}}</strong>{{if .Integrated}} · 模式 <code>{{.Mode}}</code> · 角色 <code>{{.Roles}}</code>{{end}}</p>
+    </header>
+
+    {{if .Integrated}}
+    <section class="status-panel" aria-label="一键服务状态">
+      <h2>一键启动状态</h2>
+      <p>上传服务：<strong id="upload-service-state">{{if .UploadReady}}就绪{{else}}未就绪{{end}}</strong></p>
+      <p>发送服务：<strong id="send-service-state">{{if .SendReady}}就绪{{else}}未就绪{{end}}</strong></p>
+      <p>当前连接手机：<strong id="phone-state">{{if .SendConnected}}{{.SendDevice}}{{else}}未连接{{end}}</strong></p>
+      <p>当前上传目录：<code id="current-directory-live">{{.UploadDir}}</code></p>
+      <p>两个二维码用途不同：上传请在手机浏览器扫左/第一个码；发送必须在 Vapra Receiver APP 里扫第二个码。</p>
+    </section>
+    {{end}}
+
+    {{if .HasUpload}}
+    <section class="qr-panel" id="upload-qr-panel" data-role="upload" aria-label="手机到电脑的上传二维码">
+      {{if .Integrated}}<h2>手机 → 电脑（浏览器扫码上传）</h2>{{end}}
+      <div class="qr-frame">{{.SVG}}</div>
+      <p class="url-box"><span class="url-label">{{if .RemoteMode}}远程加密上传地址（上传凭据只放在浏览器 # 片段）{{else}}上传地址{{end}}</span><code>{{.UploadURL}}</code></p>
+      {{if .OtherURLs}}
+      <details class="alt-addresses">
+        <summary>其他本机局域网地址</summary>
+        <ul>
+          {{range .OtherURLs}}<li><span>{{.Interface}}</span><code>{{.URL}}</code></li>{{end}}
+        </ul>
+      </details>
+      {{end}}
+    </section>
+    {{else}}
+    <section class="network-warning" role="alert">
+      <h2>当前网络不在支持范围</h2>
+      <p>{{if .RemoteMode}}远程中继尚未就绪，因此没有生成上传二维码。请在本页查看远程状态并重试。{{else}}没有找到可用的 RFC1918 私有 IPv4 地址，因此没有生成上传二维码。请连接普通的家庭或办公局域网，或使用 -lan-ip 指定本机已配置的受支持地址。{{end}}</p>
+    </section>
+    {{end}}
+
+    {{if .Integrated}}
+    <section class="qr-panel" id="send-qr-panel" data-role="send" aria-label="电脑到手机的发送二维码">
+      <h2>电脑 → 手机（在 Vapra Receiver APP 里扫码）</h2>
+      {{if .SendQR}}<div class="qr-frame">{{.SendQR}}</div>{{else}}<p class="network-warning">发送服务尚未就绪，未生成发送二维码。</p>{{end}}
+      <p class="url-box"><span class="url-label">发送地址（手动输入）</span><code id="send-address">{{.SendHost}}:{{.SendPort}}</code></p>
+      <p class="url-box"><span class="url-label">设备名称</span><code>{{.SendPCName}}</code></p>
+      <p class="url-box"><span class="url-label">配对 token（仅用于 APP 手动配对）</span><code id="send-token">{{.SendToken}}</code></p>
+      <p class="small-note">只在手机 APP 里扫此码；用浏览器扫它不能上传。配对凭据只在本机页面与浮窗显示，不会写入日志。</p>
+    </section>
+    {{end}}
+
+    {{if .Unsupported}}
+    <section class="unsupported-note" aria-label="不支持的网络">
+      <h2>未用于上传的网络</h2>
+      <ul>
+        {{range .Unsupported}}<li><span>{{.Interface}}</span><code>{{.IP}}</code><em>{{.Reason}}</em></li>{{end}}
+      </ul>
+    </section>
+    {{end}}
+
+    <section class="settings-panel" aria-label="保存目录设置">
+      <h2>保存目录（仅电脑端设置）</h2>
+      <p class="small-note">手机上不能指定保存路径。目录切换后，新上传写入新目录；已经开始的上传继续使用创建时的目录。</p>
+      <p class="current-label">当前绝对路径</p>
+      <code class="directory-path" id="current-directory">{{.UploadDir}}</code>
+      <form class="settings-form" id="directory-form" novalidate>
+        <label for="save-dir">新的保存目录（绝对路径）</label>
+        <input id="save-dir" name="saveDir" type="text" value="{{.UploadDir}}" autocomplete="off" spellcheck="false" required>
+        <div class="quick-dirs" aria-label="常用目录">
+          {{range .QuickDirs}}<button class="quick-dir" type="button" data-dir="{{.Path}}">{{.Label}}</button>{{end}}
+        </div>
+        <button class="settings-button" type="submit">应用保存目录</button>
+        <p class="settings-message" id="directory-message" role="status" aria-live="polite"></p>
+      </form>
+      <p class="small-note">程序会校验目录可创建、可写；暂存与成品都位于该上传根目录内。校验或切换失败不会改动原配置。</p>
+    </section>
+
+    {{if not .Integrated}}
+    <section class="settings-panel" aria-label="传输模式设置">
+      <h2>传输模式</h2>
+      <p class="remote-status-line">中继状态：<code>{{.RemoteState}}</code> {{.RemoteDetail}}</p>
+      <form class="settings-form" id="mode-form" novalidate>
+        <fieldset class="mode-options">
+          <legend>选择传输方式</legend>
+          <label class="radio-label"><input type="radio" name="mode" value="lan" {{if eq .Mode "lan"}}checked{{end}}> 局域网直连（现有 Wi-Fi HTTP，仅 RFC1918/回环）</label>
+          <label class="radio-label"><input type="radio" name="mode" value="remote" {{if eq .Mode "remote"}}checked{{end}}> 远程模式（端到端加密，经中继）</label>
+        </fieldset>
+        <label for="remote-relay">中继地址（远程模式必填，必须是 https://）</label>
+        <input id="remote-relay" name="relayUrl" type="url" value="{{.RemoteRelay}}" placeholder="https://relay.example.com" autocomplete="off" spellcheck="false">
+        <label for="remote-ca">中继 CA 证书路径（可选；本机自签证书模拟时填写 PEM 路径）</label>
+        <input id="remote-ca" name="caFile" type="text" value="{{.RemoteCAFile}}" autocomplete="off" spellcheck="false">
+        <button class="settings-button" type="submit">应用传输模式</button>
+        <p class="settings-message" id="mode-message" role="status" aria-live="polite"></p>
+      </form>
+      <ul class="mode-notes">
+        <li>默认是局域网直连，保留原手机 → 电脑网页上传功能。</li>
+        <li>远程模式优先 P2P 打洞：<strong>BLOCKED</strong>（当前版本未实现，不冒充 P2P）；可用的是加密中继。</li>
+        <li>远程模式要求受信 HTTPS/WSS；中继只转发端到端加密字节和连接元数据，不保存、不解析文件。</li>
+        <li>未配置或中继不可达会明确失败，不会静默降级到明文。修改中继配置前先切回局域网模式。</li>
+      </ul>
+    </section>
+    {{end}}
+
+    {{if .DiagLines}}
+    <section class="diag-panel" aria-label="启动诊断">
+      <h2>启动诊断</h2>
+      <ul class="diag-lines">
+        {{range .DiagLines}}<li>{{.}}</li>{{end}}
+      </ul>
+      {{if .Advice}}<p class="diag-advice">{{.Advice}}</p>{{end}}
+    </section>
+    {{end}}
+  </main>
+  <script src="/assets/local.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "phase": "ui-round-final-send-only",
+  "generatedAt": "2026-12-24T19:56:32+08:00",
+  "binarySha256": "b0e87184654dc5df58e24e05695d9729c94bb3490433a27ef0c62ee802a2b0bc",
+  "bytes": 1073741824,
+  "os": "windows",
+  "arch": "amd64",
+  "cpus": 8,
+  "goVersion": "go1.27.5",
+  "page": [],
+  "tcpSend": {
+    "bytes": 1073741824,
+    "elapsedMs": 11150.744,
+    "mbPerSec": 96.29328725616998,
+    "chunks": 256,
+    "chunkSize": 4194304,
+    "avgChunkMs": 43.557117187500005,
+    "pcPeakMiB": 17.59765625,
+    "simPeakMiB": 47.9609375,
+    "sha256Ok": true,
+    "sendBufRequested": 0,
+    "sendBufAccepted": 65536,
+    "tcpNoDelay": true
+  }
+}

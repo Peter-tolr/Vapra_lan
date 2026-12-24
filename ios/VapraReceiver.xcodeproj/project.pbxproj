@@ -1,0 +1,413 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A00000000000000000000002 /* VapraReceiverApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000001 /* VapraReceiverApp.swift */; };
+		A00000000000000000000004 /* Pairing.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000003 /* Pairing.swift */; };
+		A00000000000000000000006 /* Wire.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000005 /* Wire.swift */; };
+		A00000000000000000000008 /* ReceiverModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000007 /* ReceiverModels.swift */; };
+		A0000000000000000000000A /* ReceiverEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000009 /* ReceiverEngine.swift */; };
+		A0000000000000000000000C /* ReceiverViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000000B /* ReceiverViewModel.swift */; };
+		A0000000000000000000000E /* SHA256Accumulator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000000D /* SHA256Accumulator.swift */; };
+		A00000000000000000000010 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000000F /* ContentView.swift */; };
+		A00000000000000000000012 /* QRScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000011 /* QRScannerView.swift */; };
+		A00000000000000000000014 /* PairingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000013 /* PairingTests.swift */; };
+		A00000000000000000000016 /* WireTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000015 /* WireTests.swift */; };
+		A00000000000000000000018 /* SHA256AccumulatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000017 /* SHA256AccumulatorTests.swift */; };
+		A00000000000000000000035 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000034 /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A00000000000000000000032 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A0000000000000000000001A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A00000000000000000000030;
+			remoteInfo = VapraReceiver;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		A00000000000000000000001 /* VapraReceiverApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "VapraReceiverApp.swift"; sourceTree = "<group>"; };
+		A00000000000000000000003 /* Pairing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Pairing.swift"; sourceTree = "<group>"; };
+		A00000000000000000000005 /* Wire.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Wire.swift"; sourceTree = "<group>"; };
+		A00000000000000000000007 /* ReceiverModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReceiverModels.swift"; sourceTree = "<group>"; };
+		A00000000000000000000009 /* ReceiverEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReceiverEngine.swift"; sourceTree = "<group>"; };
+		A0000000000000000000000B /* ReceiverViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReceiverViewModel.swift"; sourceTree = "<group>"; };
+		A0000000000000000000000D /* SHA256Accumulator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SHA256Accumulator.swift"; sourceTree = "<group>"; };
+		A0000000000000000000000F /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ContentView.swift"; sourceTree = "<group>"; };
+		A00000000000000000000011 /* QRScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "QRScannerView.swift"; sourceTree = "<group>"; };
+		A00000000000000000000013 /* PairingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PairingTests.swift"; sourceTree = "<group>"; };
+		A00000000000000000000015 /* WireTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WireTests.swift"; sourceTree = "<group>"; };
+		A00000000000000000000017 /* SHA256AccumulatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SHA256AccumulatorTests.swift"; sourceTree = "<group>"; };
+		A00000000000000000000034 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A00000000000000000000036 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A00000000000000000000037 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		A0000000000000000000001F /* VapraReceiver.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VapraReceiver.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A00000000000000000000020 /* VapraReceiverTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = VapraReceiverTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A0000000000000000000002B /* VapraReceiver */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (
+		); runOnlyForDeploymentPostprocessing = 0; };
+		A0000000000000000000002E /* VapraReceiverTests */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (
+		); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A0000000000000000000001B = {
+			isa = PBXGroup;
+			children = (
+				A0000000000000000000001D /* VapraReceiver */,
+				A0000000000000000000001E /* VapraReceiverTests */,
+				A0000000000000000000001C /* Products */,
+				A00000000000000000000037 /* README.md */,
+			);
+			sourceTree = "<group>";
+		};
+		A0000000000000000000001D /* VapraReceiver */ = {
+			isa = PBXGroup;
+			children = (
+				A00000000000000000000038 /* App */,
+				A00000000000000000000039 /* Model */,
+				A0000000000000000000003A /* Receiver */,
+				A0000000000000000000003B /* Views */,
+				A0000000000000000000003C /* Resources */,
+			);
+			path = VapraReceiver;
+			sourceTree = "<group>";
+		};
+		A00000000000000000000038 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				A00000000000000000000001 /* VapraReceiverApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		A00000000000000000000039 /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				A00000000000000000000003 /* Pairing.swift */,
+				A00000000000000000000005 /* Wire.swift */,
+				A00000000000000000000007 /* ReceiverModels.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+		A0000000000000000000003A /* Receiver */ = {
+			isa = PBXGroup;
+			children = (
+				A00000000000000000000009 /* ReceiverEngine.swift */,
+				A0000000000000000000000B /* ReceiverViewModel.swift */,
+				A0000000000000000000000D /* SHA256Accumulator.swift */,
+			);
+			path = Receiver;
+			sourceTree = "<group>";
+		};
+		A0000000000000000000003B /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				A0000000000000000000000F /* ContentView.swift */,
+				A00000000000000000000011 /* QRScannerView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		A0000000000000000000003C /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				A00000000000000000000034 /* Assets.xcassets */,
+				A00000000000000000000036 /* Info.plist */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		A0000000000000000000001E /* VapraReceiverTests */ = {
+			isa = PBXGroup;
+			children = (
+				A00000000000000000000013 /* PairingTests.swift */,
+				A00000000000000000000015 /* WireTests.swift */,
+				A00000000000000000000017 /* SHA256AccumulatorTests.swift */,
+			);
+			path = VapraReceiverTests;
+			sourceTree = "<group>";
+		};
+		A0000000000000000000001C /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A0000000000000000000001F /* VapraReceiver.app */,
+				A00000000000000000000020 /* VapraReceiverTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A00000000000000000000030 /* VapraReceiver */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A00000000000000000000022 /* Build configuration list for PBXNativeTarget "VapraReceiver" */;
+			buildPhases = (
+				A0000000000000000000002A /* Sources */,
+				A0000000000000000000002B /* Frameworks */,
+				A0000000000000000000002C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = VapraReceiver;
+			productName = VapraReceiver;
+			productReference = A0000000000000000000001F /* VapraReceiver.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A00000000000000000000031 /* VapraReceiverTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A00000000000000000000023 /* Build configuration list for PBXNativeTarget "VapraReceiverTests" */;
+			buildPhases = (
+				A0000000000000000000002D /* Sources */,
+				A0000000000000000000002E /* Frameworks */,
+				A0000000000000000000002F /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A00000000000000000000033 /* PBXTargetDependency */,
+			);
+			name = VapraReceiverTests;
+			productName = VapraReceiverTests;
+			productReference = A00000000000000000000020 /* VapraReceiverTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A0000000000000000000001A /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					A00000000000000000000030 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+					A00000000000000000000031 = {
+						CreatedOnToolsVersion = 15.0;
+						TestTargetID = A00000000000000000000030;
+					};
+				};
+			};
+			buildConfigurationList = A00000000000000000000021 /* Build configuration list for PBXProject "VapraReceiver" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+				"zh-Hans",
+			);
+			mainGroup = A0000000000000000000001B;
+			productRefGroup = A0000000000000000000001C /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A00000000000000000000030 /* VapraReceiver */,
+				A00000000000000000000031 /* VapraReceiverTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A0000000000000000000002C /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (
+			A00000000000000000000035 /* Assets.xcassets in Resources */,
+		); runOnlyForDeploymentPostprocessing = 0; };
+		A0000000000000000000002F /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (
+		); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A0000000000000000000002A /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (
+			A00000000000000000000002 /* VapraReceiverApp.swift in Sources */,
+			A00000000000000000000004 /* Pairing.swift in Sources */,
+			A00000000000000000000006 /* Wire.swift in Sources */,
+			A00000000000000000000008 /* ReceiverModels.swift in Sources */,
+			A0000000000000000000000A /* ReceiverEngine.swift in Sources */,
+			A0000000000000000000000C /* ReceiverViewModel.swift in Sources */,
+			A0000000000000000000000E /* SHA256Accumulator.swift in Sources */,
+			A00000000000000000000010 /* ContentView.swift in Sources */,
+			A00000000000000000000012 /* QRScannerView.swift in Sources */,
+		); runOnlyForDeploymentPostprocessing = 0; };
+		A0000000000000000000002D /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (
+			A00000000000000000000014 /* PairingTests.swift in Sources */,
+			A00000000000000000000016 /* WireTests.swift in Sources */,
+			A00000000000000000000018 /* SHA256AccumulatorTests.swift in Sources */,
+		); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A00000000000000000000033 /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = A00000000000000000000030 /* VapraReceiver */; targetProxy = A00000000000000000000032 /* PBXContainerItemProxy */; };
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		A00000000000000000000024 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		A00000000000000000000025 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		A00000000000000000000026 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = VapraReceiver/Resources/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.vapralan.receiver.ios;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+			};
+			name = Debug;
+		};
+		A00000000000000000000027 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = VapraReceiver/Resources/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.vapralan.receiver.ios;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		A00000000000000000000028 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.vapralan.receiver.ios.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/VapraReceiver.app/VapraReceiver";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		A00000000000000000000029 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.vapralan.receiver.ios.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/VapraReceiver.app/VapraReceiver";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A00000000000000000000021 /* Build configuration list for PBXProject "VapraReceiver" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A00000000000000000000024 /* Debug */,
+				A00000000000000000000025 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A00000000000000000000022 /* Build configuration list for PBXNativeTarget "VapraReceiver" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A00000000000000000000026 /* Debug */,
+				A00000000000000000000027 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A00000000000000000000023 /* Build configuration list for PBXNativeTarget "VapraReceiverTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A00000000000000000000028 /* Debug */,
+				A00000000000000000000029 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A0000000000000000000001A /* Project object */;
+}

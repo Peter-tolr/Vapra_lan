@@ -1,0 +1,100 @@
+# Vapra LAN repository hygiene
+# Release binaries and packaged artifacts are GitHub Release attachments, never Git history.
+/dist/*.exe
+/dist/*.apk
+/dist/*.ipa
+/dist/*.zip
+/dist/release/
+/release/
+*.ipa
+
+# Go / build / test output
+/bin/
+/*.test
+*.test
+/coverage.out
+/cpu.prof
+/mem.prof
+/profile.out
+/pgo/
+
+# Temporary toolchains and generated build caches (must live outside the repo)
+/.toolchains/
+/.tools/
+/.go/
+/.jdk/
+/.android-sdk/
+/.android-home/
+/.gradle-home/
+/.build-cache/
+/toolchain/
+/tmp/
+/work/
+/scratch/
+
+# Android / Kotlin / Gradle (the android/ project and gradle-wrapper.jar stay tracked)
+**/.gradle/
+**/.kotlin/
+**/build/
+**/local.properties
+**/.idea/
+**/*.iml
+
+# Xcode / Swift local build and user state
+**/DerivedData/
+**/.swiftpm/
+**/.build/
+**/xcuserdata/
+**/*.xcuserstate
+**/*.xcresult
+**/*.dSYM/
+**/*.xccheckout
+**/*.moved-aside
+
+# Self-signed dev relay certificates, keys, signing material and provisioning
+/devrelay/
+/devrelay-*/
+**/devrelay/
+**/devrelay-*/
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.mobileprovision
+*.provisionprofile
+*.cer
+*.crt
+*.der
+*.csr
+cloudflared/
+
+# Local configuration and credentials; never commit generated pairing tokens
+.env
+.env.*
+*.local
+*.secret
+secrets.*
+credentials*.json
+*.credentials
+token*.json
+*.token
+local-config.*
+
+# Logs and OS/editor files
+*.log
+/logs/
+*.tmp
+*.bak
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# Python helper bytecode/caches
+__pycache__/
+*.pyc

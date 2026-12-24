@@ -1,0 +1,8 @@
+# Xcode local build output and user state
+DerivedData/
+build/
+*.xcuserstate
+xcuserdata/
+*.xcworkspace/xcuserdata/
+.swiftpm/
+.build/

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vapra LAN · 远程加密上传</title>
+  <link rel="stylesheet" href="/remote/assets/app.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%23146b46'/%3E%3Cpath%20d='M16%206l8%204v7c0%205-3.4%208-8%209-4.6-1-8-4-8-9v-7z'%20fill='%23fff'/%3E%3C/svg%3E">
+</head>
+<body class="upload-shell remote-shell" data-transport="remote" data-chunk-size="4194304" data-max-bytes="0">
+  <main class="upload-card">
+    <header class="page-head">
+      <p class="eyebrow">Vapra LAN · 远程模式</p>
+      <h1>加密上传到这台电脑</h1>
+      <p class="lede">文件在浏览器中端到端加密；中继只转发密文，不保存或解析文件。</p>
+    </header>
+    <p class="remote-status" id="remote-status" role="status">正在连接远程中继…</p>
+    <section class="upload-panel" aria-label="远程文件上传">
+      <label class="choose-button" for="file-input">选择文件</label>
+      <input class="file-input" id="file-input" type="file" multiple aria-describedby="limit-note">
+      <p class="limit-note" id="limit-note">连接建立后可选择文件；单个文件大小上限由电脑端设置。</p>
+      <ul class="file-list" id="file-list" aria-live="polite"></ul>
+      <p class="done-summary" id="done-summary" role="status" hidden></p>
+    </section>
+  </main>
+  <noscript><p class="noscript">页面已加载。需要启用 JavaScript 才能连接加密中继并选择、上传文件；请使用系统浏览器或 Chrome 并启用 JavaScript。</p></noscript>
+  <script src="/remote/assets/remote-client.js" defer></script>
+  <script src="/remote/assets/app.js" defer></script>
+</body>
+</html>

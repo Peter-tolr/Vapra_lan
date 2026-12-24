@@ -1,0 +1,86 @@
+name: iOS receiver CI (macOS)
+
+on:
+  pull_request:
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios-ci.yml"
+  push:
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  simulator-build-and-test:
+    name: Unsign iPhone simulator build and XCTest
+    runs-on: macos-latest
+    timeout-minutes: 30
+    env:
+      DERIVED_DATA_PATH: ${{ github.workspace }}/ios/DerivedData
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Show Xcode and installed runtimes
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          xcrun simctl list runtimes
+          xcrun simctl list devices available
+
+      - name: Choose an available iPhone simulator
+        id: simulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, subprocess
+          data = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "--json"]))
+          for runtime in sorted(data.get("devices", {}), reverse=True):
+              if ".iOS-" not in runtime:
+                  continue
+              for device in data["devices"][runtime]:
+                  if device.get("isAvailable") and device.get("name", "").startswith("iPhone"):
+                      print("udid=" + device["udid"])
+                      print("name=" + device["name"])
+                      raise SystemExit(0)
+          raise SystemExit("No available iPhone simulator was found on the macOS runner")
+          PY
+
+      - name: Build and run XCTest on iPhone Simulator without signing
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$DERIVED_DATA_PATH"
+          xcodebuild \
+            -project ios/VapraReceiver.xcodeproj \
+            -scheme VapraReceiver \
+            -configuration Debug \
+            -destination "platform=iOS Simulator,id=${{ steps.simulator.outputs.udid }}" \
+            -derivedDataPath "$DERIVED_DATA_PATH" \
+            -resultBundlePath "$DERIVED_DATA_PATH/TestResults.xcresult" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            test 2>&1 | tee "$DERIVED_DATA_PATH/xcodebuild-test.log"
+
+      - name: Upload simulator logs and xcresult
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-simulator-test-results
+          path: |
+            ios/DerivedData/xcodebuild-test.log
+            ios/DerivedData/TestResults.xcresult
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Record signing boundary
+        if: always()
+        shell: bash
+        run: |
+          echo "This workflow intentionally uses CODE_SIGNING_ALLOWED=NO and never creates an IPA."
+          echo "Signed device IPA requires Apple certificate/provisioning secrets that are not configured; status: BLOCKED."

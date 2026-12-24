@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "phase": "after-send-only",
+  "binarySha256": "7a682c6f1b4a1792c91bbbee4e06fccfe00845152f4ea703f5e6532ef505bf9b",
+  "tcpSend": {
+    "bytes": 1073741824,
+    "elapsedMs": 5867.597,
+    "mbPerSec": 182.99514278195022,
+    "chunks": 256,
+    "chunkSize": 4194304,
+    "avgChunkMs": 22.86033984375,
+    "pcPeakMiB": 17.8359375,
+    "simPeakMiB": 40.265625,
+    "sha256Ok": true,
+    "sendBufRequested": 0,
+    "sendBufAccepted": 65536,
+    "tcpNoDelay": true
+  }
+}
