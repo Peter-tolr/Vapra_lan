@@ -13,7 +13,7 @@
 - 正常使用不要加 `-no-window`（它只用于自动验收/排障）。`start` 默认不打开本地页，只有 `-open-page` 才显式自动打开；`-open-page` 与旧 `-no-open` 同时使用会报参数冲突。整合模式只做局域网，本地页不提供切到 remote 的入口，服务端也会以 409 `MODE_LOCKED` 拒绝。保存目录切换仍可用且只影响新上传。默认上传入口的 `-no-open` 以及默认 `send` 行为保持原样。
 - 本地页轮询仅回环+token 的状态（发送/上传就绪、当前手机、目录），状态响应无 token。浮窗/本地页保留发送队列、进度、取消/重试、连接状态、最小化到托盘和明确退出。
 
-[VapraStart.cmd](dist/VapraStart.cmd) 用独立进程启动，**默认不加 `-allow-firewall`**；关闭原 cmd 窗口不会终止服务。启动失败会回滚全部监听并显示原生错误提示。需要管理员放行时显式用 `vapralan.exe start -allow-firewall`（同时为两个实际端口加 private/domain 规则），或运行相应防火墙脚本。
+[VapraStart.cmd](dist/VapraStart.cmd) 用独立进程启动，**默认不加 `-allow-firewall`**；关闭原 cmd 窗口不会终止服务。启动失败会回滚全部监听并显示原生错误提示。需要管理员放行时显式用 `vapralan.exe start -allow-firewall`（同时为两个实际端口加 private/domain 规则），或运行相应防火墙脚本。若当前网络配置文件是 Public，这些 private/domain 入站规则不生效，手机无法上传；请到 Windows“设置 > 网络和 Internet > 当前 Wi-Fi 属性”中把网络类型改为“专用”。程序不会自动添加 Public 规则。
 
 ### 浮窗界面与性能（本轮重构）
 
@@ -64,7 +64,7 @@ vapralan://pair?v=1&host=<PC RFC1918 IP>&port=<发送端口>&token=<token>&name=
 - 同一时刻只接受一台手机连接；错误/空 token 返回 `TOKEN_INVALID`，第二台为 `PHONE_BUSY`。断开后可重连/重新扫码；同一 token 下的自动重连会从当前文件开头重发。
 - 发送使用带版本的 TCP 帧协议（4 字节大端长度前缀，最大帧 4 MiB+64 KiB；kind 区分 JSON 控制/原始分片，hello v1）。`file_begin → 4 MiB chunk(index/length) → file_end(SHA-256) → file_ack(savedName,savedPath,size,sha256)`；另有明确的 error、cancel/cancel_ack、retry、heartbeat/heartbeat_ack。手机先把字节流式写入私有临时文件并增量算 SHA-256；两边摘要一致才发布，否则删除临时文件并返回 `CHECKSUM_MISMATCH`；重名按 `name(1).ext` 顺序绝不覆盖。文件名规则与 `filename.Sanitize` 相同，Unicode 保留。
 - PC 端发送时流式读文件并计算 SHA-256，不把整个文件读入内存；实测 1 GiB 发送时 PC 峰值工作集约 29 MiB、Go 模拟手机进程约 47 MiB（门限 128 MiB）。
-- `-allow-firewall`（管理员）只为**当前发送端口**添加 `Vapra LAN Send TCP <port>` 的 private/domain 入站规则（与上传的 `Vapra LAN TCP <port>` 区分）；也可右键 [allow-send-firewall.cmd](dist/allow-send-firewall.cmd) 以管理员运行（默认 18081）。已有同名规则会被检查，不会被自动删除；旧版本规则只提示，不自动清理。提醒用户确认手机/电脑同一 Wi-Fi、非访客网络、手机无 VPN/代理。
+- `-allow-firewall`（管理员）只为**当前发送端口**添加 `Vapra LAN Send TCP <port>` 的 private/domain 入站规则（与上传的 `Vapra LAN TCP <port>` 区分）；也可右键 [allow-send-firewall.cmd](dist/allow-send-firewall.cmd) 以管理员运行（默认 18081）。已有同名规则会被检查，不会被自动删除；旧版本规则只提示，不自动清理。提醒用户确认手机/电脑同一 Wi-Fi、非访客网络、手机无 VPN/代理；如果当前网络配置文件是 Public，private/domain 规则不生效，手机无法连接，请到 Windows“设置 > 网络和 Internet > 当前 Wi-Fi 属性”中把网络类型改为“专用”。程序不会自动添加 Public 规则。
 
 ### Android 接收端
 
@@ -151,13 +151,14 @@ vapralan.exe relay [选项]
 - 发送端口：`Vapra LAN Send TCP <port>`（默认 18081）；`send -allow-firewall` 和 `start -allow-firewall` 使用该名称。
 - `vapralan.exe start -allow-firewall` 仅在管理员会话中同时为两个实际端口添加 private/domain 入站规则。规则只添加；同名但不符合的旧规则会报错而不删除，本轮中途失败只清理本轮新增项。
 - [allow-firewall.cmd](dist/allow-firewall.cmd) 只加/确认上传规则，[allow-send-firewall.cmd](dist/allow-send-firewall.cmd) 只加/确认发送规则，[allow-all-firewall.cmd](dist/allow-all-firewall.cmd) 加两条（可传两个端口）；这些脚本不自动提权，也不删除旧规则，右键以管理员运行。`VapraStart.cmd` 不会自动放行防火墙。
+- 本程序始终只写 private/domain 规则，不会自动添加 Public 规则。若未来要支持 Public 入站规则，必须同时对 `RemoteAddress` 限定为 RFC1918 网段（并继续由应用检查来源），并在文档中说明风险；不能只把 profile 扩为 Public。风险：Windows 把 Public 当作较不可信的网络，同一 Wi-Fi/局域网内其他设备可能探测或访问明文 HTTP/TCP 服务；RFC1918 来源限制不等于身份认证，仍不得把端口映射到公网。
 
-每次启动重新生成 token，旧 token/旧上传会话失效。`-allow-firewall` 只添加当前端口 private/domain 规则、不修改网络配置；当前 Wi-Fi 被 Windows 标为 Public 时需要用户先在 Windows 设置改为“专用”，并按启动诊断处理防火墙。`-port 0` 仅用于测试/验收。
+每次启动重新生成 token，旧 token/旧上传会话失效。`-allow-firewall` 只添加当前端口 private/domain 规则、不修改网络配置。如果当前网络配置文件是 Public，private/domain 入站规则不生效，手机无法上传：请到 Windows“设置 > 网络和 Internet > 当前 Wi-Fi 属性”中把网络类型改为“专用”（不能只靠再跑一次 `-allow-firewall`）；程序不会自动添加 Public 规则，也不能把 profile 改成 Public 而不限制 RemoteAddress。`-port 0` 仅用于测试/验收。
 
 ## 手机打不开时（LAN 模式）
 
 1. 手机访问 `http://<电脑局域网IP>:18080/healthz`，应显示 `ok`。能打开说明网络和防火墙已通；打不开先查 Windows 防火墙、当前网络配置文件和 AP 隔离。
-2. 看本地页“启动诊断”。Public 时先在 Windows 的 Wi-Fi 属性改为“专用”，并建议在管理员添加仅本端口规则后启用专用网络防火墙。
+2. 看本地页“启动诊断”。如果当前网络配置文件是 Public，private/domain 入站规则不生效，手机无法上传：请到 Windows“设置 > 网络和 Internet > 当前 Wi-Fi 属性”中把网络类型改为“专用”，并在管理员添加仅本端口规则后启用专用网络防火墙。程序不会自动添加 Public 规则。
 3. 以管理员运行 `dist\allow-firewall.cmd`，或 `vapralan.exe -allow-firewall`；它只添加端口规则，不放行 Public。
 4. 确认手机和电脑同一 Wi-Fi、不是访客网络，手机无 VPN/代理；必要时暂时关闭 AP 隔离。
 5. 仍不加载时看脱敏访问日志有无手机来源请求；无请求说明没到服务端。不要用旧二维码，也不要手输不带 token 的地址。
@@ -205,4 +206,4 @@ go run ./cmd/perfbench -binary dist/vapralan.exe -phase after -bytes 1073741824 
 
 开发约定见 [AGENTS.md](AGENTS.md)，结构和安全边界见 [docs/architecture.md](docs/architecture.md)，逐项验收证据/未验证项见 [docs/acceptance.md](docs/acceptance.md)。本轮 PC UI、iOS 工程、GitHub 发布准备与最终验收见 [docs/pc-ui-release-report.md](docs/pc-ui-release-report.md)；上一轮传输整合/性能报告见 [docs/performance-report.md](docs/performance-report.md)。前次保存目录与远程模式报告在 [docs/optimization-report.md](docs/optimization-report.md)，上一阶段仅发送报告在 [docs/send-report.md](docs/send-report.md)，自动结果见 [docs/acceptance-results.md](docs/acceptance-results.md) / [.json](docs/acceptance-results.json)。Android 工程说明见 [android/README.md](android/README.md)，iOS 工程说明见 [ios/README.md](ios/README.md)。发布安全见 [SECURITY.md](SECURITY.md)。
 
-最终 exe（本轮）：`b0e87184654dc5df58e24e05695d9729c94bb3490433a27ef0c62ee802a2b0bc`（16,643,584 字节，CGO_ENABLED=0）。APK 未改动：`1e4e256bda5b051e13785dc85a9dba9ecf98c90272807568ecbeb26d2718c061`（3,600,932 字节）。最终真实 exe 验收 **29 PASS / 0 FAIL / 1 SKIP / 11 UNVERIFIED**；SKIP 是非管理员防火墙未执行，真机/真实鼠标项保持未验证。iOS 本机编译/签名 BLOCKED；发布包见 `release/v0.2.0-preview.1/`（本地，未 push）。
+最终 exe（本轮）：`4a7d6bef78242f7157e399652f8c0bd81cfdc3775c1d7a5a3e7b06b372e1b9b8`（16,647,168 字节，CGO_ENABLED=0）。APK 未改动：`1e4e256bda5b051e13785dc85a9dba9ecf98c90272807568ecbeb26d2718c061`（3,600,932 字节）。最终真实 exe 验收 **29 PASS / 0 FAIL / 1 SKIP / 11 UNVERIFIED**；SKIP 是非管理员防火墙未执行，真机/真实鼠标项保持未验证。iOS 本机编译/签名 BLOCKED；发布包见 `release/v0.2.0-preview.1/`（本地，未 push）。

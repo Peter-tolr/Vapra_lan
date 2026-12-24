@@ -38,13 +38,25 @@ func TestParseAndFormatBlockedPublicNetwork(t *testing.T) {
 	for _, want := range []string{
 		"0.0.0.0:18080", "公用（Public）", "未找到 Vapra LAN TCP 18080", "默认路由地址：192.168.31.196",
 		"忽略：VPN/虚拟网卡", "忽略：169.254.1.2", "可能拦截手机连接", "VPN/虚拟网卡：Tailscale",
+		"当前网络配置文件是 Public", "private/domain 入站规则不生效", "手机无法上传",
+		"设置 > 网络和 Internet > 当前 Wi-Fi 属性", "网络类型改为“专用”", "不会自动添加 Public 规则",
 	} {
 		if !strings.Contains(text, want) {
 			t.Errorf("diagnostic missing %q:\n%s", want, text)
 		}
 	}
-	if !strings.Contains(advice, "专用") || !strings.Contains(advice, "-allow-firewall") || !strings.Contains(advice, "AP 隔离") {
+	if !strings.Contains(advice, "专用") || !strings.Contains(advice, "设置 > 网络和 Internet > 当前 Wi-Fi 属性") || !strings.Contains(advice, "-allow-firewall") || !strings.Contains(advice, "AP 隔离") {
 		t.Fatalf("advice=%q", advice)
+	}
+}
+
+func TestPrivateNetworkHasNoPublicWarning(t *testing.T) {
+	r := testReport(t)
+	r.Profiles[0].NetworkCategory = "Private"
+	lines, advice := Format(18080, r, netguard.Snapshot{HasPrimary: false})
+	text := strings.Join(lines, "\n") + "\n" + advice
+	if strings.Contains(text, "网络配置文件是 Public") || strings.Contains(text, "不会自动添加 Public 规则") {
+		t.Fatalf("private network received Public-specific warning:\n%s", text)
 	}
 }
 

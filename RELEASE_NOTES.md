@@ -1,9 +1,10 @@
 # Vapra LAN v0.2.0-preview.1 — 本地 Release 候选说明
 
-生成日期：2026-12-24 20:02 +08:00（Asia/Shanghai）。这是本地打包的预发布候选，尚未创建 GitHub Release，仓库当时也没有已配置的 remote 或发布凭据。
+生成日期：2026-12-24 20:25 +08:00（Asia/Shanghai）。这是本地打包的预发布候选，尚未创建 GitHub Release，仓库当时也没有已配置的 remote 或发布凭据。
 
 ## 本轮改动
 
+- **Public 网络提示**：如果当前网络配置文件是 Public，private/domain 入站规则不生效，手机无法上传；启动诊断及防火墙错误/确认提示会明确说明，并指引到 Windows“设置 > 网络和 Internet > 当前 Wi-Fi 属性”中把网络类型改为“专用”。程序不会自动添加 Public 规则；未来如支持 Public 规则，必须同时用 `RemoteAddress` 限定 RFC1918 网段并说明风险。
 - **PC 默认只显示浮窗**：`vapralan.exe start` 默认不再自动打开本地页或 Edge；只创建一个统一 Win32 浮窗。需要自动打开仅回环本地管理页时显式传 `-open-page`；旧脚本的 `-no-open` 仍被接受且保留不打开含义。`vapralan.exe` 默认上传入口和 `vapralan.exe send` 的既有行为不变。
 - **浮窗 UI 重构**：顶部状态条（上传/发送就绪、仅局域网、当前手机、上传目录摘要）；上传与发送双二维码卡片分组、固定中文标签；独立发送队列显示名字、大小、进度条、彩色状态和保存路径，支持取消/失败重试/完成复制路径、滚轮滚动和收起展开；底部固定“选择文件 / 打开管理页 / 最小化到托盘 / 退出”操作栏。二维码仍为大尺寸可扫、整数 module、四 module 静区，支持放大与复制链接/配对文本。
 - **窗口体验**：可调整大小，窄窗口使用上下堆叠卡片；Per-Monitor-V2 DPI 与 `WM_DPICHANGED` 字体重建；位置/大小只保存 x/y/w/h 到用户配置，不含 token；关闭或最小化隐藏到托盘，左键双击切换显示、右键菜单含显示/打开管理页/退出；保持拖入文件高亮和原生多选。
@@ -36,7 +37,7 @@ dist\vapralan.exe                    # 独立上传 / 可选远程中继（原�
 
 | 文件 | 字节 | SHA-256 |
 | --- | ---: | --- |
-| `vapralan.exe` | 16643584 | `b0e87184654dc5df58e24e05695d9729c94bb3490433a27ef0c62ee802a2b0bc` |
+| `vapralan.exe` | 16647168 | `4a7d6bef78242f7157e399652f8c0bd81cfdc3775c1d7a5a3e7b06b372e1b9b8` |
 | `VapraReceiver-debug.apk` | 3600932 | `1e4e256bda5b051e13785dc85a9dba9ecf98c90272807568ecbeb26d2718c061` |
 | `VapraReceiver-ios-source.zip` | 64941 | `c4254702f5799d2760ee61ef7c80ec2e6cf071f85d5bf500448863212ec3af92` |
 

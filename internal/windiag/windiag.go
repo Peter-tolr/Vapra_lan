@@ -54,6 +54,28 @@ type Report struct {
 
 func (r Report) Known() bool { return r.Error == "" }
 
+const publicNetworkSettingsPath = "设置 > 网络和 Internet > 当前 Wi-Fi 属性"
+
+// PublicNetworkWarning explains why the opt-in private/domain rule cannot
+// make the upload work on a Public network and where the user can change the
+// network category. It deliberately does not suggest adding a Public rule.
+func PublicNetworkWarning() string {
+	return "如果当前网络配置文件是 Public，Windows 防火墙的 private/domain 入站规则不生效，手机无法上传或连接电脑。" +
+		"请到 Windows " + publicNetworkSettingsPath + " 中把网络类型改为“专用”。" +
+		"程序不会自动添加 Public 规则。"
+}
+
+// HasPublicNetwork reports whether Windows currently classifies any active
+// network connection as Public.
+func HasPublicNetwork(report Report) bool {
+	for _, p := range report.Profiles {
+		if categoryKey(p.NetworkCategory) == "public" {
+			return true
+		}
+	}
+	return false
+}
+
 func AllowRuleName(port int) string {
 	return fmt.Sprintf("Vapra LAN TCP %d", port)
 }
@@ -86,6 +108,9 @@ type NamedRule struct {
 }
 
 // AllowRuleArgs returns the exact netsh add arguments for a named rule.
+// It never adds a Public-profile rule. If Public support is ever added, the
+// rule must also restrict RemoteAddress to RFC1918 subnets, and the exposure
+// risk must be documented; do not add an unrestricted Public allow rule.
 func AllowRuleArgs(name string, port int) []string {
 	return []string{"advfirewall", "firewall", "add", "rule", "name=" + name,
 		"dir=in", "action=allow", "protocol=TCP", "localport=" + strconv.Itoa(port),
@@ -286,30 +311,32 @@ func Format(port int, report Report, snap netguard.Snapshot) (lines []string, ad
 	}
 
 	blocked := false
-	publicFound := false
+	publicFound := HasPublicNetwork(report)
 	if report.Known() {
 		for _, p := range report.Profiles {
-			if categoryKey(p.NetworkCategory) == "public" {
-				publicFound = true
-			}
 			fw := firewallForCategory(report, p.NetworkCategory)
 			if fw != nil && fw.Enabled && !strings.EqualFold(fw.DefaultInboundAction, "Allow") && !hasEffectiveAllowRule(report, p.NetworkCategory) {
 				blocked = true
 			}
 		}
 	}
+	if report.Known() && publicFound {
+		lines = append(lines, "Public 网络提示："+PublicNetworkWarning())
+	}
 	if report.Error != "" {
 		lines = append(lines, "诊断结论：无法确认 Windows 防火墙状态；若手机请求没有到服务端，请按下方建议排查。")
 	} else if blocked {
 		lines = append(lines, "诊断结论：Windows 防火墙缺少当前网络配置下适用于此端口的入站允许规则，可能拦截手机连接。")
+	} else if publicFound {
+		lines = append(lines, "诊断结论：当前网络为 Public，本程序的 private/domain 入站规则不生效；请先按上方提示改为“专用”网络再重试。")
 	} else {
 		lines = append(lines, "诊断结论：未发现 Windows 防火墙阻止当前网络的证据；若手机仍打不开，请查同一 Wi-Fi、AP 隔离、手机 VPN/代理和所选 IP。")
 	}
 
 	var tips []string
 	if blocked || publicFound {
-		tips = append(tips, "把受信任的此 Wi-Fi 在 Windows 设置中改为“专用”网络")
-		tips = append(tips, "以管理员身份运行 vapralan.exe -allow-firewall（只添加 private,domain 入站规则）")
+		tips = append(tips, "当前网络是 Public 时，请到 Windows "+publicNetworkSettingsPath+" 中把网络类型改为“专用”")
+		tips = append(tips, "以管理员身份运行 vapralan.exe -allow-firewall（只添加 private,domain 入站规则，Public 不生效，不自动添加 Public 规则）")
 	}
 	tips = append(tips, "建议用系统浏览器或 Chrome；关闭手机 VPN/代理，确认手机和电脑在同一 Wi-Fi 且不是访客网络；仍失败时检查路由器的 AP 隔离")
 	advice = "建议：" + strings.Join(tips, "；") + "。"

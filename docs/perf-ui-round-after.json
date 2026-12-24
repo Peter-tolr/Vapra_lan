@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "phase": "ui-round-final",
-  "generatedAt": "2026-12-24T19:53:54+08:00",
-  "binarySha256": "b0e87184654dc5df58e24e05695d9729c94bb3490433a27ef0c62ee802a2b0bc",
+  "phase": "ui-round-final-public-warning",
+  "generatedAt": "2026-12-24T20:21:14+08:00",
+  "binarySha256": "4a7d6bef78242f7157e399652f8c0bd81cfdc3775c1d7a5a3e7b06b372e1b9b8",
   "bytes": 1073741824,
   "os": "windows",
   "arch": "amd64",
@@ -13,138 +13,138 @@
       "address": "loopback",
       "samples": [
         {
-          "ttfb": 98.89999997615814,
-          "dcl": 160,
-          "load": 163.09999990463257,
+          "ttfb": 6.300000071525574,
+          "dcl": 40.700000047683716,
+          "load": 44.89999997615814,
           "requests": 3,
           "transfer": 36146,
           "external": 0
         },
         {
-          "ttfb": 5.799999952316284,
-          "dcl": 41.200000047683716,
-          "load": 42.700000047683716,
+          "ttfb": 3.4000000953674316,
+          "dcl": 19.5,
+          "load": 20.5,
           "requests": 3,
           "transfer": 36146,
           "external": 0
         },
         {
-          "ttfb": 4.900000095367432,
-          "dcl": 36.300000071525574,
-          "load": 38,
+          "ttfb": 4.300000071525574,
+          "dcl": 16.300000071525574,
+          "load": 17.40000009536743,
           "requests": 3,
           "transfer": 36146,
           "external": 0
         },
         {
-          "ttfb": 6.100000023841858,
-          "dcl": 28.799999952316284,
-          "load": 29.899999976158142,
+          "ttfb": 2.899999976158142,
+          "dcl": 18.600000023841858,
+          "load": 19.700000047683716,
           "requests": 3,
           "transfer": 36146,
           "external": 0
         },
         {
-          "ttfb": 4.099999904632568,
-          "dcl": 28.59999990463257,
-          "load": 30.299999952316284,
+          "ttfb": 3.100000023841858,
+          "dcl": 17.700000047683716,
+          "load": 18.600000023841858,
           "requests": 3,
           "transfer": 36146,
           "external": 0
         }
       ],
-      "medianTtfbMs": 5.799999952316284,
-      "medianDomContentLoadedMs": 36.300000071525574,
-      "medianLoadMs": 38
+      "medianTtfbMs": 3.4000000953674316,
+      "medianDomContentLoadedMs": 18.600000023841858,
+      "medianLoadMs": 19.700000047683716
     },
     {
       "address": "lan",
       "samples": [
         {
-          "ttfb": 7.5,
-          "dcl": 45.39999997615814,
-          "load": 48.39999997615814,
+          "ttfb": 6,
+          "dcl": 35.199999928474426,
+          "load": 39.699999928474426,
           "requests": 3,
           "transfer": 36146,
           "external": 0
         },
         {
-          "ttfb": 6.5,
-          "dcl": 31.799999952316284,
-          "load": 33.5,
+          "ttfb": 3.399999976158142,
+          "dcl": 24.899999976158142,
+          "load": 27.100000023841858,
+          "requests": 3,
+          "transfer": 36146,
+          "external": 0
+        },
+        {
+          "ttfb": 2.899999976158142,
+          "dcl": 27.600000023841858,
+          "load": 28.700000047683716,
           "requests": 3,
           "transfer": 36146,
           "external": 0
         },
         {
           "ttfb": 4.099999904632568,
-          "dcl": 33,
-          "load": 35,
+          "dcl": 27,
+          "load": 28.199999928474426,
           "requests": 3,
           "transfer": 36146,
           "external": 0
         },
         {
-          "ttfb": 5,
-          "dcl": 37.800000071525574,
-          "load": 39.40000009536743,
-          "requests": 3,
-          "transfer": 36146,
-          "external": 0
-        },
-        {
-          "ttfb": 4.400000095367432,
-          "dcl": 39.200000047683716,
-          "load": 40.800000071525574,
+          "ttfb": 3.399999976158142,
+          "dcl": 35.5,
+          "load": 36.799999952316284,
           "requests": 3,
           "transfer": 36146,
           "external": 0
         }
       ],
-      "medianTtfbMs": 5,
-      "medianDomContentLoadedMs": 37.800000071525574,
-      "medianLoadMs": 39.40000009536743
+      "medianTtfbMs": 3.399999976158142,
+      "medianDomContentLoadedMs": 27.600000023841858,
+      "medianLoadMs": 28.700000047683716
     }
   ],
   "httpUpload": {
     "bytes": 1073741824,
-    "elapsedMs": 10216.785,
-    "mbPerSec": 105.09585764618292,
+    "elapsedMs": 9680.298,
+    "mbPerSec": 110.92032057771439,
     "totalChunks": 256,
     "chunkSize": 4194304,
-    "avgChunkMs": 20.390605468750007,
-    "p50ChunkMs": 17.929,
-    "p95ChunkMs": 37.358,
-    "initMs": 6.081,
-    "completeMs": 4990.597,
-    "serverPeakMiB": 19.69140625,
+    "avgChunkMs": 20.243296874999995,
+    "p50ChunkMs": 17.969,
+    "p95ChunkMs": 34.726,
+    "initMs": 7.859,
+    "completeMs": 4490.039,
+    "serverPeakMiB": 19.69921875,
     "newConnections": 1,
     "reusedConnections": 257,
     "sha256Ok": true
   },
   "jsSha256": {
     "bytes": 1073741824,
-    "elapsedMs": 9980.100000023842,
-    "mbPerSec": 107.58828308307882
+    "elapsedMs": 9363.700000047684,
+    "mbPerSec": 114.67067761617011
   },
   "browserUpload": {
     "bytes": 1073741824,
-    "elapsedMs": 107483.561,
-    "mbPerSec": 9.989823606692365,
-    "hashMs": 17526.600001335144,
-    "hashShare": 0.163063926400781,
+    "elapsedMs": 94658.039,
+    "mbPerSec": 11.343377016293354,
+    "hashMs": 14892.999999523163,
+    "hashShare": 0.15733482642273408,
     "sha256Ok": true,
     "state": "done"
   },
   "tcpSend": {
     "bytes": 1073741824,
-    "elapsedMs": 7133.392,
-    "mbPerSec": 150.5233104872138,
+    "elapsedMs": 5336.644,
+    "mbPerSec": 201.20168850679607,
     "chunks": 256,
     "chunkSize": 4194304,
-    "avgChunkMs": 27.864375000000003,
-    "pcPeakMiB": 17.5703125,
-    "simPeakMiB": 51.83984375,
+    "avgChunkMs": 20.845824218750007,
+    "pcPeakMiB": 17.41796875,
+    "simPeakMiB": 47.765625,
     "sha256Ok": true,
     "sendBufRequested": 0,
     "sendBufAccepted": 65536,
@@ -152,8 +152,8 @@
   },
   "canonicalTcpSend": "median of three isolated fresh-process runs (elapsedMs sort); raw runs: perf-ui-round-send-r1/r2/r3.json",
   "tcpSendRunsElapsedMs": [
-    11150.744,
-    5987.805,
-    7133.392
+    5336.644,
+    4776.907,
+    5433.31
   ]
 }

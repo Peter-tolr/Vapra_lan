@@ -78,6 +78,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 		if err := windiag.AddAllowRule(actualPort); err != nil {
 			_ = ln.Close()
 			fmt.Fprintf(stderr, "启动失败: %v\n", err)
+			fmt.Fprintln(stderr, windiag.PublicNetworkWarning())
 			return 1
 		}
 	}

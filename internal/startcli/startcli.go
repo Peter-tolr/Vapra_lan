@@ -213,7 +213,7 @@ func run(o options, stdout, stderr io.Writer) (int, string) {
 	if o.allowFW {
 		createdRules, err = windiag.AddAllowRules([]windiag.NamedRule{{Name: windiag.AllowRuleName(uploadPort), Port: uploadPort, Kind: windiag.RuleUpload}, {Name: windiag.SendAllowRuleName(sendPort), Port: sendPort, Kind: windiag.RuleSend}})
 		if err != nil {
-			return fail(stderr, fmt.Sprintf("防火墙规则未添加：%v；已回滚本轮服务，可用管理员重试或用 -port/-send-port 换端口", err))
+			return fail(stderr, fmt.Sprintf("防火墙规则未添加：%v；已回滚本轮服务，可用管理员重试或用 -port/-send-port 换端口。%s", err, windiag.PublicNetworkWarning()))
 		}
 	}
 	defer func() {

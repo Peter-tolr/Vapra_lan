@@ -60,7 +60,7 @@ Vapra LAN 是电脑上运行的单文件 Go 服务。默认仍在同一 IPv4 局
 
 ### 防火墙命名与只添加
 
-上传规则名仍 `Vapra LAN TCP <port>`；发送规则改为 distinct `Vapra LAN Send TCP <port>`。`AddAllowRules` 先探测同名规则：符合 private/domain 就保留，不符合则报告不改；缺失才用 netsh 添加并记录。添加后任一步失败只删除本轮确实创建的规则（通过 `RemoveRulesAddedThisRun`），旧规则绝不自动删。start 的 `-allow-firewall` 使用两实际端口，管理员才可成功；非管理员返回错误并回滚服务，自动验收为 SKIP。`allow-send-firewall.cmd` 用正确发送名，旧脚本不删除上传规则；`allow-all-firewall.cmd` 只加本次成功的两条。脚本通过 `vapralan.exe firewall` 的同一路径，不绕过命名/清理逻辑。
+上传规则名仍 `Vapra LAN TCP <port>`；发送规则改为 distinct `Vapra LAN Send TCP <port>`。`AddAllowRules` 先探测同名规则：符合 private/domain 就保留，不符合则报告不改；缺失才用 netsh 添加并记录。添加后任一步失败只删除本轮确实创建的规则（通过 `RemoveRulesAddedThisRun`），旧规则绝不自动删。start 的 `-allow-firewall` 使用两实际端口，管理员才可成功；非管理员返回错误并回滚服务，自动验收为 SKIP。`allow-send-firewall.cmd` 用正确发送名，旧脚本不删除上传规则；`allow-all-firewall.cmd` 只加本次成功的两条。脚本通过 `vapralan.exe firewall` 的同一路径，不绕过命名/清理逻辑。当前网络配置文件是 Public 时，private/domain 规则不生效、手机无法上传；`windiag.Format`（独立上传与 start 共用）、`send` 诊断及防火墙添加的错误/确认提示必须明确说明，并提示用户到 Windows“设置 > 网络和 Internet > 当前 Wi-Fi 属性”中改为“专用”。程序不会自动添加 Public 规则；未来若支持 Public 规则，必须同时用 `RemoteAddress` 限定 RFC1918 网段并在文档中说明风险，不能只把 profile 扩成 Public。
 
 ## 性能观测和已采用优化
 

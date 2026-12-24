@@ -82,6 +82,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	if *allowFW {
 		if err := windiag.AddSendAllowRule(actual); err != nil {
 			fmt.Fprintf(stderr, "发送启动失败: %v\n", err)
+			fmt.Fprintln(stderr, windiag.PublicNetworkWarning())
 			return 1
 		}
 	}
@@ -106,10 +107,11 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stdout, "当前 -no-window：未启动浮窗，按 Ctrl+C 退出。")
 	}
 	fmt.Fprintln(stdout, "发送诊断：")
-	for _, line := range sendDiagnosticLines(actual, snapshot, windiag.ProbeNamed(actual, windiag.SendAllowRuleName(actual))) {
+	sendReport := windiag.ProbeNamed(actual, windiag.SendAllowRuleName(actual))
+	for _, line := range sendDiagnosticLines(actual, snapshot, sendReport) {
 		fmt.Fprintln(stdout, "  "+line)
 	}
-	fmt.Fprintf(stdout, "  建议：确认手机和电脑同一 Wi-Fi 且不是访客网络、手机无 VPN/代理；若网络是 Public，先在 Windows 改专用并用管理员运行 vapralan.exe send -allow-firewall（只加 private,domain 的 TCP %d 规则）。\n", actual)
+	fmt.Fprintf(stdout, "  建议：确认手机和电脑同一 Wi-Fi 且不是访客网络、手机无 VPN/代理；如需放行，以管理员运行 vapralan.exe send -allow-firewall（只添加 private,domain 的 TCP %d 入站规则，Public 不生效，不自动添加 Public 规则）。\n", actual)
 
 	if *noWindow {
 		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -128,6 +130,9 @@ func sendDiagnosticLines(port int, snap netguard.Snapshot, report windiag.Report
 	lines := []string{fmt.Sprintf("发送监听：0.0.0.0:%d（实际端口 %d，仅 tcp4）", port, port)}
 	for _, p := range report.Profiles {
 		lines = append(lines, fmt.Sprintf("网络：%s（%s）→ %s", p.InterfaceAlias, p.Name, p.NetworkCategory))
+	}
+	if windiag.HasPublicNetwork(report) {
+		lines = append(lines, windiag.PublicNetworkWarning())
 	}
 	if len(report.FirewallProfiles) > 0 {
 		var states []string

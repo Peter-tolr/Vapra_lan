@@ -48,6 +48,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	if err != nil {
 		fmt.Fprintln(stderr, "防火墙规则未修改："+err.Error())
 		fmt.Fprintln(stderr, "请右键相应 .cmd 选择「以管理员身份运行」，或使用管理员终端运行 vapralan.exe start -allow-firewall。")
+		fmt.Fprintln(stderr, windiag.PublicNetworkWarning())
 		return 1
 	}
 	for _, r := range rules {
@@ -59,5 +60,6 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		}
 		fmt.Fprintf(stdout, "防火墙规则：%s，端口 %d（private/domain 入站；%s）\n", r.Name, r.Port, strconv.Itoa(r.Port)+"；"+state)
 	}
+	fmt.Fprintln(stdout, windiag.PublicNetworkWarning())
 	return 0
 }

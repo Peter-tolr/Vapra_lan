@@ -93,4 +93,5 @@ go run ./cmd/perfbench -binary dist/vapralan.exe -phase after -bytes 1073741824 
 - 所有响应带固定安全头；页面不得使用内联脚本、内联 `<style>` 或 `style=`；前端资源全部由 `go:embed` 提供。LAN 页使用同源 CSS + 普通 defer JS；本地页另加 `local.js`；远程页先 `remote-client.js` 后 `app.js`。远程页只用同源 WSS，不能引入外部 CDN/字体/分析。
 - `/healthz` 是无 token 的纯文本源健康检查：LAN 模式对 RFC1918/回环，remote 模式非回环连接在 listener 层关闭、仅回环仍可访问。`GET` 页面允许 `HEAD`（无 body），其余未列方法仍 405 + Allow。favicon 必须 data URI；禁用 JS 时不得白屏。
 - `-allow-firewall` 只添加当前端口 private/domain 入站规则，不修改网络配置、不放行 Public；不得伪造已实际提权执行。
+- Public 网络：当前 private/domain 入站规则不生效，手机无法上传；启动诊断和防火墙错误/确认提示必须明确说明，并指引用户到 Windows“设置 > 网络和 Internet > 当前 Wi-Fi 属性”把网络类型改为“专用”。程序不得自动添加 Public 规则；若未来支持 Public 规则，必须同时对 RemoteAddress 限定为 RFC1918 网段并在文档中说明风险，不能只把 profile 扩为 Public。
 - 真机/公网项未做就写未验证或 BLOCKED，SKIP 不得算 PASS；不能用桌面浏览器或本机回环结果冒充真手机、公网、P2P。
