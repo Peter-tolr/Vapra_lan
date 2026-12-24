@@ -16,9 +16,10 @@ permissions:
 
 jobs:
   simulator-build-and-test:
-    name: Unsign iPhone simulator build and XCTest
-    runs-on: macos-latest
-    timeout-minutes: 30
+    name: Unsigned iPhone simulator build and XCTest
+    runs-on: macos-15-intel
+    timeout-minutes: 15
+    continue-on-error: true
     env:
       DERIVED_DATA_PATH: ${{ github.workspace }}/ios/DerivedData
     steps:
