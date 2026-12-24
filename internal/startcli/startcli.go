@@ -199,7 +199,7 @@ func run(o options, stdout, stderr io.Writer) (int, string) {
 	defer sendSrv.Close()
 	sendPort := sendSrv.Port()
 	var ready atomic.Bool
-	app, err := server.New(server.Options{Token: uploadTok, Port: uploadPort, Snapshot: snap, Manager: manager, Storage: storage, MaxFileBytes: o.maxBytes, UploadChunkSize: o.uploadChunkSize, AccessLog: stderr, Integrated: true, LockLAN: true, SendStatus: func() server.SendStatus {
+	app, err := server.New(server.Options{Token: uploadTok, Port: uploadPort, Snapshot: snap, Manager: manager, Storage: storage, MaxFileBytes: o.maxBytes, UploadChunkSize: o.uploadChunkSize, AccessLog: stderr, Integrated: true, LockLAN: true, Send: sendSrv, SendStatus: func() server.SendStatus {
 		p := sendSrv.Pairing()
 		sn := sendSrv.Snapshot()
 		return server.SendStatus{Ready: ready.Load(), Connected: sn.Connected, Device: sn.Device, Remote: sn.Remote, PCName: p.PCName, Host: p.Host, Port: p.Port, PairURI: p.URI, Token: p.Token, QR: sendSrv.QR()}

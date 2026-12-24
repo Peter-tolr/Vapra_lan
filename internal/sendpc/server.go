@@ -33,6 +33,7 @@ type Config struct {
 	AccessLog       io.Writer
 	Token           string // tests may inject; production always generates 256-bit
 	SendBufferBytes int
+	StagingDir      string // optional send-only temporary archive directory
 }
 
 type Pairing struct {
@@ -65,6 +66,12 @@ type Item struct {
 	StartedUnixNano  int64   `json:"startedUnixNano,omitempty"`
 	FinishedUnixNano int64   `json:"finishedUnixNano,omitempty"`
 	RateBytesPerSec  float64 `json:"rateBytesPerSec,omitempty"`
+	Kind             string  `json:"kind,omitempty"` // folder, archive, or ordinary file
+	OriginalName     string  `json:"originalName,omitempty"`
+	ArchiveProgress  int     `json:"archiveProgress,omitempty"` // 0..100 while packing
+	ArchiveBytes     int64   `json:"archiveBytes,omitempty"`    // current temporary ZIP bytes
+	archivePath      string  // temporary ZIP path; never serialized
+	temporarySource  bool    // SourcePath is app-owned and must be removed when finished
 }
 
 type Snapshot struct {
@@ -87,6 +94,7 @@ type Server struct {
 	ln              net.Listener
 	log             io.Writer
 	sendBufferBytes int
+	stagingDir      string
 	logMu           sync.Mutex
 
 	mu      sync.Mutex
@@ -94,6 +102,7 @@ type Server struct {
 	items   []*Item
 	active  *phoneConn
 	current *attempt
+	packing *packAttempt
 	closed  bool
 	version atomic.Uint64
 	// updates coalesces state changes for the local window. It carries no data and
@@ -167,7 +176,12 @@ func Start(cfg Config) (*Server, error) {
 		return nil, fmt.Errorf("发送端口 %d 不可用，可能已被占用；请用 -send-port 指定其他端口（%w）", cfg.Port, err)
 	}
 	actual := ln.Addr().(*net.TCPAddr).Port
-	s := &Server{host: host, port: actual, pcName: pcName, maxFileBytes: cfg.MaxFileBytes, token: tokenValue, ln: ln, log: cfg.AccessLog, sendBufferBytes: cfg.SendBufferBytes, updates: make(chan struct{}, 1)}
+	stagingDir, err := prepareStagingDir(cfg.StagingDir)
+	if err != nil {
+		_ = ln.Close()
+		return nil, fmt.Errorf("发送暂存目录不可用：%w", err)
+	}
+	s := &Server{host: host, port: actual, pcName: pcName, maxFileBytes: cfg.MaxFileBytes, token: tokenValue, ln: ln, log: cfg.AccessLog, sendBufferBytes: cfg.SendBufferBytes, stagingDir: stagingDir, updates: make(chan struct{}, 1)}
 	s.pairURI = BuildPairURI(host, actual, tokenValue, pcName)
 	code, err := qr.Generate(s.pairURI)
 	if err != nil {
@@ -177,9 +191,10 @@ func Start(cfg Config) (*Server, error) {
 	s.qrCode = &code
 	s.cond = sync.NewCond(&s.mu)
 	s.ctx, s.cancel = context.WithCancel(context.Background())
-	s.wg.Add(2)
+	s.wg.Add(3)
 	go s.acceptLoop()
 	go s.workerLoop()
+	go s.packingLoop()
 	return s, nil
 }
 
@@ -230,8 +245,9 @@ func safeLogText(v string, max int) string {
 	return b.String()
 }
 
-// EnqueuePaths adds files in order. Invalid entries still become visible failed
-// queue items so the PC UI can explain the problem and allow retry after fixing it.
+// EnqueuePaths adds files and folders in order. Ordinary files are sent
+// directly; folders become ZIP jobs. Invalid entries still become visible
+// failed queue items so the PC UI can explain the problem and allow retry.
 func (s *Server) EnqueuePaths(paths []string) {
 	if len(paths) == 0 {
 		return
@@ -246,33 +262,54 @@ func (s *Server) EnqueuePaths(paths []string) {
 			p = abs
 		}
 		base := filepath.Base(p)
-		cleanName, nameErr := filename.Sanitize(base)
-		item := &Item{ID: "", SourcePath: p, Name: cleanName, State: "queued"}
-		if nameErr != nil {
-			item.Name = sanitizeDisplayName(base)
-			item.State = "failed"
-			item.ErrorCode = "INVALID_NAME"
-			item.ErrorMessage = "文件名含路径、控制字符或保留设备名"
-		}
+		item := &Item{SourcePath: p, State: "queued"}
 		id, err := newItemID()
 		if err != nil {
 			continue
 		}
 		item.ID = id
-		if item.State == "failed" {
+		st, statErr := os.Lstat(p)
+		if statErr == nil && st.IsDir() {
+			item.Kind = "folder"
+			item.OriginalName = sanitizeDisplayName(base)
+			item.Name = item.OriginalName
+			if st.Mode()&os.ModeSymlink != 0 {
+				item.State = "failed"
+				item.ErrorCode = "REPARSE_POINT_NOT_FOLLOWED"
+				item.ErrorMessage = "默认不跟随符号链接、重解析点或目录联接"
+			} else if zipName, zipErr := s.archiveZipNameLocked(base); zipErr != nil {
+				item.State = "failed"
+				item.ErrorCode = "INVALID_NAME"
+				item.ErrorMessage = zipErr.Error()
+			} else {
+				item.Name = zipName
+			}
 			s.items = append(s.items, item)
 			continue
 		}
-		st, err := os.Stat(p)
+		cleanName, nameErr := filename.Sanitize(base)
+		item.Name = cleanName
+		if nameErr != nil {
+			item.Name = sanitizeDisplayName(base)
+			item.State = "failed"
+			item.ErrorCode = "INVALID_NAME"
+			item.ErrorMessage = "文件名含路径、控制字符或保留设备名"
+			s.items = append(s.items, item)
+			continue
+		}
 		switch {
-		case err != nil:
+		case statErr != nil:
 			item.State = "failed"
 			item.ErrorCode = "FILE_NOT_FOUND"
 			item.ErrorMessage = "文件不存在或无法访问"
+		case st.Mode()&os.ModeSymlink != 0:
+			item.State = "failed"
+			item.ErrorCode = "REPARSE_POINT_NOT_FOLLOWED"
+			item.ErrorMessage = "默认不跟随符号链接、重解析点或目录联接"
 		case !st.Mode().IsRegular():
 			item.State = "failed"
 			item.ErrorCode = "NOT_A_FILE"
-			item.ErrorMessage = "只能发送普通文件"
+			item.ErrorMessage = "只能发送普通文件或文件夹"
 		case st.Size() > s.maxFileBytes:
 			item.State = "failed"
 			item.ErrorCode = "FILE_TOO_LARGE"
@@ -286,7 +323,6 @@ func (s *Server) EnqueuePaths(paths []string) {
 	s.cond.Broadcast()
 	s.mu.Unlock()
 }
-
 func (s *Server) Snapshot() Snapshot {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -324,7 +360,9 @@ func clearItemResult(it *Item) {
 	it.RateBytesPerSec = 0
 }
 
-// Retry requeues one failed/canceled file. It does not reset other files.
+// Retry requeues one failed/canceled item. A PC folder is repacked from its
+// original directory; browser-staged files whose temp source was already
+// cleaned cannot be retried and get an explicit failure.
 func (s *Server) Retry(id string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -332,18 +370,41 @@ func (s *Server) Retry(id string) {
 	if it == nil || (it.State != "failed" && it.State != "canceled") {
 		return
 	}
+	if it.Kind == "archive" && it.archivePath == "" {
+		it.State = "failed"
+		it.ErrorCode = "ARCHIVE_GONE"
+		it.ErrorMessage = "临时压缩包已清理，请重新拖入文件夹"
+		s.changed()
+		s.cond.Broadcast()
+		return
+	}
+	if it.temporarySource && it.archivePath == "" && it.SourcePath == "" {
+		it.State = "failed"
+		it.ErrorCode = "TEMP_SOURCE_GONE"
+		it.ErrorMessage = "临时文件已清理，请重新拖入或选择文件"
+		s.changed()
+		s.cond.Broadcast()
+		return
+	}
 	clearItemResult(it)
 	it.State = "queued"
-	it.Size = 0
-	if st, err := os.Stat(it.SourcePath); err == nil && st.Mode().IsRegular() {
-		it.Size = st.Size()
+	if it.Kind == "folder" {
+		it.Size = 0
+		it.ArchiveProgress = 0
+		it.ArchiveBytes = 0
+	} else {
+		it.Size = 0
+		if st, err := os.Stat(it.SourcePath); err == nil && st.Mode().IsRegular() {
+			it.Size = st.Size()
+		}
 	}
 	s.changed()
 	s.cond.Broadcast()
 }
 
-// Cancel stops a queued file immediately or cancels the current in-progress
-// send. Once final verification starts, the receiver's atomic publish decides.
+// Cancel stops a queued file/folder immediately, cancels an active ZIP job or
+// send, and removes per-item temporary archives/files. Final verification is
+// the one boundary left to the receiver's atomic publish decision.
 func (s *Server) Cancel(id string) {
 	s.mu.Lock()
 	it := s.findItemLocked(id)
@@ -351,13 +412,21 @@ func (s *Server) Cancel(id string) {
 		s.mu.Unlock()
 		return
 	}
+	var remove string
 	switch it.State {
 	case "queued", "waiting":
 		it.State = "canceled"
 		it.ErrorCode = "CANCELED"
 		it.ErrorMessage = "已取消"
+		remove = detachTemporaryLocked(it)
 		s.changed()
 		s.cond.Broadcast()
+	case "packing":
+		it.State = "canceling"
+		if s.packing != nil && s.packing.item == it {
+			s.packing.cancel()
+		}
+		s.changed()
 	case "sending":
 		it.State = "canceling"
 		if s.current != nil && s.current.item == it {
@@ -366,9 +435,13 @@ func (s *Server) Cancel(id string) {
 		s.changed()
 	}
 	s.mu.Unlock()
+	if remove != "" {
+		_ = os.Remove(remove)
+	}
 }
 
-// shutdownOnlyForTests/Close stops accept, queue worker and phone connection.
+// Close stops accept, any active ZIP job, the queue worker and the phone
+// connection, then removes every temporary file owned by this server.
 func (s *Server) Close() error {
 	s.mu.Lock()
 	if s.closed {
@@ -379,16 +452,28 @@ func (s *Server) Close() error {
 	s.cancel()
 	active := s.active
 	cur := s.current
+	pack := s.packing
 	s.cond.Broadcast()
 	s.mu.Unlock()
 	if cur != nil {
 		cur.cancel()
+	}
+	if pack != nil {
+		pack.cancel()
 	}
 	if active != nil {
 		active.close()
 	}
 	_ = s.ln.Close()
 	s.wg.Wait()
+	s.mu.Lock()
+	for _, it := range s.items {
+		detachTemporaryLocked(it)
+	}
+	s.mu.Unlock()
+	if s.stagingDir != "" {
+		_ = os.RemoveAll(s.stagingDir)
+	}
 	return nil
 }
 

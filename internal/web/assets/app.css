@@ -227,3 +227,24 @@ a { color: var(--brand); }
 .status-panel h2 { margin-top: 0; }
 .qr-panel h2 { font-size: 1.05rem; line-height: 1.45; margin: 0 0 10px; }
 #send-qr-panel { border-top: 2px solid #146b46; }
+
+/* Integrated local page: browser-to-send drop zone and live send queue. */
+.send-drop-panel { margin: 18px 0; padding: 16px; border: 1px solid #c7d6cc; border-radius: 12px; background: #f2f8f4; }
+.send-drop-zone { margin-top: 10px; padding: 18px 14px; border: 2px dashed #77a98b; border-radius: 12px; background: #fff; text-align: center; cursor: default; }
+.send-drop-zone.drag-active { border-color: var(--brand); background: #e2f3e9; }
+.send-drop-title { margin: 0 0 6px; color: var(--brand-dark); font-weight: 700; font-size: 1.05rem; }
+.send-drop-help, .send-drop-fallback { margin: 0 0 8px; color: var(--muted); font-size: 0.86rem; }
+.send-drop-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 10px 0 8px; }
+.send-drop-actions .settings-button { min-width: 118px; }
+.send-drop-status { margin: 8px 0 0; color: var(--muted); font-size: 0.86rem; overflow-wrap: anywhere; }
+.send-drop-status[data-kind=error] { color: var(--danger); }
+.local-send-queue { margin-top: 12px; }
+.local-send-queue h3 { margin: 0 0 6px; font-size: 0.95rem; }
+.queue-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.queue-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 0.84rem; }
+.queue-list .queue-name { font-weight: 700; overflow-wrap: anywhere; }
+.queue-list .queue-state { color: var(--muted); overflow-wrap: anywhere; }
+.queue-list .queue-state[data-state=done] { color: var(--success); }
+.queue-list .queue-state[data-state=failed] { color: var(--danger); }
+.queue-list .queue-progress { grid-column: 1 / -1; width: 100%; height: 6px; }
+.queue-list .queue-empty { display: block; color: var(--muted); border: 0; background: transparent; padding: 0; }

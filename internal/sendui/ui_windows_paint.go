@@ -98,12 +98,16 @@ func (u *sendUI) paintContent(hdc uintptr, w, h int32) {
 	base := uintptr(dtSingleLine | dtVCenter | dtNOPrefix)
 
 	u.fill(hdc, winRect{20, 80, w - 20, 82}, u.brushLine)
-	u.drawText(hdc, "Vapra LAN 发送", rectXY(22, 10, w-210, 36), u.fontTitle, green, base|dtLeft)
-	u.drawText(hdc, "把电脑文件拖到本窗口，通过局域网发给已配对手机", rectXY(24, 49, w-230, 24), u.fontSmall, muted, base|dtLeft)
+	u.drawText(hdc, "Vapra LAN 发送", rectXY(22, 10, w-350, 36), u.fontTitle, green, base|dtLeft)
 	chooseR := rectXY(w-162, 24, 136, 38)
+	folderR := rectXY(chooseR.Left-8-124, 24, 124, 38)
 	u.fill(hdc, chooseR, u.brushGreen)
 	u.drawText(hdc, "选择文件", chooseR, u.fontBold, white, base|dtCenter|dtVCenter)
 	u.hits = append(u.hits, hitArea{kind: "choose", r: chooseR})
+	u.fill(hdc, folderR, u.brushButton)
+	u.drawText(hdc, "选择文件夹", folderR, u.fontSmall, ink, base|dtCenter|dtVCenter)
+	u.hits = append(u.hits, hitArea{kind: "choosefolder", r: folderR})
+	u.paintDropArea(hdc, rectXY(24, 49, folderR.Left-24-12, 26), "拖拽区：拖入文件/文件夹（文件夹打成 ZIP）")
 
 	snap := u.srv.Snapshot()
 	qr := u.srv.QR()
@@ -177,7 +181,7 @@ func (u *sendUI) paintContent(hdc uintptr, w, h int32) {
 		u.scroll = 0
 	}
 	if len(snap.Items) == 0 {
-		u.drawText(hdc, "还没有文件。把文件拖到这里，或点击右上角“选择文件”。", rectXY(24, rowsStart+14, w-48, 28), u.font, muted, base|dtCenter)
+		u.drawText(hdc, "还没有文件。把文件或文件夹拖到窗口，或点“选择文件/选择文件夹”。", rectXY(24, rowsStart+14, w-48, 28), u.font, muted, base|dtCenter)
 		return
 	}
 	end := u.scroll + maxVisible
@@ -193,6 +197,9 @@ func (u *sendUI) paintContent(hdc uintptr, w, h int32) {
 
 		stateText, stateColor := itemStateText(it, snap.Connected)
 		stateText += metricText(it)
+		if it.OriginalName != "" {
+			stateText = "原名：" + it.OriginalName + " · " + stateText
+		}
 		u.drawText(hdc, stateText, rectXY(30, y0+27, w-160, 18), u.fontSmall, stateColor, base|dtLeft|dtEndEllipsis)
 		pct := int64(0)
 		if it.Size > 0 {
@@ -200,6 +207,9 @@ func (u *sendUI) paintContent(hdc uintptr, w, h int32) {
 			if pct > 100 {
 				pct = 100
 			}
+		}
+		if it.State == "packing" {
+			pct = int64(it.ArchiveProgress)
 		}
 		if it.State == "done" {
 			pct = 100
@@ -219,7 +229,7 @@ func (u *sendUI) paintContent(hdc uintptr, w, h int32) {
 
 		btnLabel, btnKind := "", ""
 		switch it.State {
-		case "queued", "waiting", "sending":
+		case "queued", "waiting", "sending", "packing", "canceling":
 			btnLabel, btnKind = "取消", "cancel"
 		case "failed", "canceled":
 			btnLabel, btnKind = "重试", "retry"
@@ -245,12 +255,20 @@ func itemStateText(it sendpc.Item, connected bool) (string, uintptr) {
 	green, red, muted, orange := rgb(20, 107, 70), rgb(165, 42, 42), rgb(82, 100, 90), rgb(154, 103, 0)
 	switch it.State {
 	case "queued":
+		if it.Kind == "folder" && it.ArchiveProgress < 100 {
+			return "等待压缩", muted
+		}
 		if connected {
 			return "排队中", muted
 		}
 		return "等待手机连接", muted
 	case "waiting":
 		return "手机已断开 · 等待重连后重发当前文件", orange
+	case "packing":
+		if it.ArchiveProgress > 0 {
+			return fmt.Sprintf("打包中 %d%% · 临时 ZIP %s", it.ArchiveProgress, humanSize(it.ArchiveBytes)), orange
+		}
+		return "正在压缩 · 临时 ZIP " + humanSize(it.ArchiveBytes), orange
 	case "sending":
 		return fmt.Sprintf("发送中 %d%% · %s / %s", percent(it.Sent, it.Size), humanSize(it.Sent), humanSize(it.Size)), muted
 	case "verifying":

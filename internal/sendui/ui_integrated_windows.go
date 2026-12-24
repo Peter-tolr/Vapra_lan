@@ -121,6 +121,7 @@ func (u *sendUI) paintIntegrated(hdc uintptr, w, h int32) {
 	}
 	u.layoutIntegrated(w, h)
 	u.paintTopBar(hdc, w, info)
+	u.paintDropArea(hdc, u.dropView, "拖拽区：把文件或文件夹拖到这里（文件直接发；文件夹打成标准 ZIP，保留目录与空目录）")
 	u.paintCardsView(hdc, w, h, info)
 	u.paintQueueView(hdc, w, h)
 	u.paintBottomBar(hdc, w, h)
@@ -133,7 +134,9 @@ func (u *sendUI) layoutIntegrated(w, h int32) {
 	margin := u.px(16)
 	topH := u.px(100)
 	bottomTop := h - u.px(64)
-	contentTop := topH + u.px(6)
+	dropTop := topH + u.px(6)
+	u.dropView = winRect{margin, dropTop, w - margin, dropTop + u.px(44)}
+	contentTop := u.dropView.Bottom + u.px(8)
 	contentBottom := bottomTop - u.px(8)
 	gap := u.px(12)
 	cardH := u.px(420)
@@ -174,6 +177,20 @@ func (u *sendUI) layoutIntegrated(w, h int32) {
 		}
 		u.queueScroll = clampScroll(u.queueScroll, u.maxQueueScroll)
 	}
+}
+
+func (u *sendUI) paintDropArea(hdc uintptr, r winRect, text string) {
+	if r.Right <= r.Left || r.Bottom <= r.Top {
+		return
+	}
+	u.fill(hdc, r, u.brushButton)
+	border, thickness, color := u.brushGreen, u.px(1), rgb(23, 35, 28)
+	if u.dragActive {
+		border, thickness, color = u.brushGreen, u.px(2), rgb(20, 107, 70)
+		text = "松开鼠标即可加入发送队列：文件直接发送，文件夹打包为 ZIP"
+	}
+	u.drawFrame(hdc, r, border, thickness)
+	u.drawText(hdc, text, winRect{r.Left + u.px(12), r.Top, r.Right - u.px(12), r.Bottom}, u.fontSmall, color, uintptr(dtLeft|dtSingleLine|dtVCenter|dtNOPrefix|dtEndEllipsis))
 }
 
 func (u *sendUI) paintTopBar(hdc uintptr, w int32, info UploadInfo) {
@@ -230,21 +247,24 @@ func (u *sendUI) paintBottomBar(hdc uintptr, w, h int32) {
 	gap := u.px(8)
 	topY := top + u.px(14)
 	btnH := u.px(36)
-	exitW := u.px(72)
-	minW := u.px(128)
-	manageW := u.px(120)
-	chooseW := u.px(112)
+	exitW := u.px(64)
+	minW := u.px(112)
+	manageW := u.px(112)
+	folderW := u.px(104)
+	chooseW := u.px(104)
 	exitX := w - u.px(16) - exitW
 	minX := exitX - gap - minW
 	manageX := minX - gap - manageW
-	chooseX := manageX - gap - chooseW
+	folderX := manageX - gap - folderW
+	chooseX := folderX - gap - chooseW
 	drawButton(hdc, u, "选择文件", winRect{chooseX, topY, chooseX + chooseW, topY + btnH}, true, "choose", "", "")
+	drawButton(hdc, u, "选择文件夹", winRect{folderX, topY, folderX + folderW, topY + btnH}, false, "choosefolder", "", "")
 	drawButton(hdc, u, "打开管理页", winRect{manageX, topY, manageX + manageW, topY + btnH}, false, "openpage", "", u.upload().LocalURL)
 	drawButton(hdc, u, "最小化到托盘", winRect{minX, topY, minX + minW, topY + btnH}, false, "minimize", "", "")
 	drawButton(hdc, u, "退出", winRect{exitX, topY, exitX + exitW, topY + btnH}, false, "exit", "", "")
 	hintW := chooseX - u.px(16) - u.px(8)
 	if hintW > u.px(60) {
-		hint := "把文件拖到本窗口，或点“选择文件”加入发送队列"
+		hint := "拖拽区支持文件与文件夹"
 		if u.dragActive {
 			hint = "松开鼠标即可加入发送队列"
 		}
@@ -367,7 +387,7 @@ func (u *sendUI) paintQueueView(hdc uintptr, w, h int32) {
 		u.drawText(hdc, fmt.Sprintf("滚轮查看更多 · %d / %d", u.queueScroll+1, u.maxQueueScroll+1), rectXY(view.Left+u.px(200), view.Top, view.Right-view.Left-u.px(200)-tw-u.px(18), u.px(34)), u.fontSmall, muted, base|dtRight)
 	}
 	if len(snap.Items) == 0 {
-		u.drawText(hdc, "还没有发送文件。把文件拖到窗口，或点击底部“选择文件”。", rectXY(rows.Left, rows.Top+u.px(8), rows.Right-rows.Left, u.px(30)), u.font, muted, base|dtCenter)
+		u.drawText(hdc, "还没有发送任务。把文件或文件夹拖入上方拖拽区，或点“选择文件/选择文件夹”。", rectXY(rows.Left, rows.Top+u.px(8), rows.Right-rows.Left, u.px(30)), u.font, muted, base|dtCenter)
 		return
 	}
 	state := call(pSaveDC, hdc)
@@ -401,9 +421,12 @@ func (u *sendUI) paintQueueRow(hdc uintptr, left, right, y0 int32, it sendpc.Ite
 	if it.State == "done" {
 		fullText = "完成 · SHA-256 校验通过 · 已保存：" + it.SavedPath
 	}
+	if it.OriginalName != "" {
+		fullText = "原名：" + it.OriginalName + " · " + fullText
+	}
 	actionKind, actionLabel := "", ""
 	switch it.State {
-	case "queued", "waiting", "sending", "canceling":
+	case "queued", "waiting", "sending", "canceling", "packing":
 		actionKind, actionLabel = "cancel", "取消"
 	case "failed", "canceled":
 		actionKind, actionLabel = "retry", "重试"
@@ -421,7 +444,10 @@ func (u *sendUI) paintQueueRow(hdc uintptr, left, right, y0 int32, it sendpc.Ite
 	titleRight := sizeX - u.px(8)
 	u.drawText(hdc, it.Name, rectXY(left+u.px(10), y0+u.px(4), titleRight-left-u.px(10), u.px(24)), u.fontBold, ink, base|dtLeft|dtEndEllipsis)
 	sizeLabel := humanSize(it.Size)
-	if it.Size == 0 {
+	if it.State == "packing" && it.ArchiveBytes > 0 {
+		sizeLabel = humanSize(it.ArchiveBytes)
+	}
+	if it.Size == 0 && it.ArchiveBytes == 0 {
 		sizeLabel = "0 B"
 	}
 	u.drawText(hdc, sizeLabel, rectXY(sizeX, y0+u.px(4), sizeW, u.px(24)), u.fontSmall, muted, base|dtRight)
@@ -445,6 +471,9 @@ func (u *sendUI) paintQueueRow(hdc uintptr, left, right, y0 int32, it sendpc.Ite
 	pct := int64(0)
 	if it.Size > 0 {
 		pct = it.Sent * 100 / it.Size
+	}
+	if it.State == "packing" {
+		pct = int64(it.ArchiveProgress)
 	}
 	if it.State == "done" || it.State == "verifying" {
 		pct = 100

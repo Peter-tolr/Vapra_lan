@@ -19,10 +19,21 @@
 
 - 顶部状态条显示上传/发送就绪、仅局域网、当前手机和上传目录摘要；上传区与发送区用独立卡片和绿色标题条分组，两个固定中文标签保持完整可读。
 - 队列独立显示文件名、大小、进度条、状态颜色与状态文字；失败/取消可“重试”，成功显示“SHA-256 校验通过 · 已保存：<绝对路径>”并可“复制路径”，可滚轮滚动和“收起/展开”。
-- 底部固定操作栏：**选择文件**、**打开管理页**（用系统浏览器打开仅回环 `LOCAL_URL`）、**最小化到托盘**、**退出**。关闭或最小化只隐藏到托盘，托盘左键双击切换显示/隐藏，右键含显示、打开管理页和明确退出。
+- 底部固定操作栏：**选择文件**、**选择文件夹**、**打开管理页**（用系统浏览器打开仅回环 `LOCAL_URL`）、**最小化到托盘**、**退出**。关闭或最小化只隐藏到托盘，托盘左键双击切换显示/隐藏，右键含显示、打开管理页和明确退出。
 - 窗口可调整大小，宽度不足时两个二维码卡片改为上下堆叠并从卡片区滚轮查看；Per-Monitor-V2 DPI 和 `WM_DPICHANGED` 重建字体。位置/大小只保存 x/y/w/h，位置文件不含 token、URL 或队列内容。
-- 拖拽悬停用纯 Go Win32 COM `IDropTarget` 高亮，松开后提取 CF_HDROP 多文件；仍保留 `DragAcceptFiles`/`WM_DROPFILES` 和“选择文件”原生多选对话框兜底。真实 Explorer 拖拽/悬停和真实鼠标托盘点击仍为 UNVERIFIED（自动验收只确认窗口/位图/队列与平台消息路径）。
-- 性能：隐藏到托盘后状态更新和 timer 均不请求重绘；可见时按状态签名与约 110ms 时间节流，完成/失败/校验/断线/连接变化立即失效重绘；上传模板继续预渲染、二维码对象缓存复用。`start` 不再调用系统浏览器路径，因此默认没有 Edge 启动开销。详见 [pc-ui-release-report.md](docs/pc-ui-release-report.md)。
+- 顶部有独立“拖拽区”，用纯 Go Win32 COM `IDropTarget` 悬停高亮，松开后从 CF_HDROP 提取一个或多个文件/文件夹（可混合）；仍保留 `DragAcceptFiles`/`WM_DROPFILES`、原生多选文件对话框和新增“选择文件夹”按钮。真实 Explorer 拖拽/悬停和真实鼠标托盘点击仍为 UNVERIFIED（自动验收只确认窗口/位图/队列与平台消息路径）。
+- 性能：隐藏到托盘后状态更新和 timer 均不请求重绘；可见时按状态签名与约 110ms 时间节流，打包状态/完成/失败/校验/断线/连接变化立即失效重绘；上传模板继续预渲染、二维码对象缓存复用。`start` 不再调用系统浏览器路径，因此默认没有 Edge 启动开销。详见 [pc-ui-release-report.md](docs/pc-ui-release-report.md)。
+
+### 拖拽发送与文件夹 ZIP
+
+- **普通文件不打包**：拖入或选择的普通文件直接加入现有发送队列，经 send v1 原样发送；不改变协议、配对 URI 和手机端实现。
+- **文件夹打包为 ZIP**：PC 浮窗把文件夹加入发送队列后，队列显示“打包中 x%”/“正在压缩”、临时 ZIP 大小、原名和最终 ZIP 名。Go 用 `archive/zip` 流式读文件写成临时文件，不把整个文件夹或 ZIP 读入内存。最终名从 `文件夹名.zip` 开始；重名（不分大小写）生成 `文件夹名(1).zip`，手机端仍用原有 `name(1).ext` 规则，绝不覆盖已有文件。
+- **ZIP 内容**：条目使用相对路径和正斜杠，保留子目录与空目录条目、保留 Unicode 名称；根文件夹本身也作为目录条目。默认不跟随符号链接、重解析点或目录联接（包括循环），遇到即明确报错而不是静默跳过；权限不足、文件被占用、读取失败、磁盘空间不足、未正常结束或压缩包超过 `-max-file-bytes` 均转为可见的失败队列项。发送成功后手机把 ZIP 当普通文件保存在 `Downloads/VapraLan`（iOS 为 Documents），不自动解压；可用解压工具看到目录结构和空目录。
+- **暂存与清理**：发送专用暂存目录为 `%LOCALAPPDATA%\VapraLan\send-staging`（可用内部 `Config.StagingDir` 测试覆写）。临时 ZIP 使用随机内部名；进程启动清理该目录残留，发送成功、失败、取消或进程关闭时清理对应临时文件。取消“打包中”会取消读取上下文、关闭/删除未完成 ZIP 并标记 CANCELED；打包与发送各自串行且发送严格保持队列顺序，UI 线程不参与压缩。
+- **本地管理页 `/local/<token>`（仅 `start` 模式）**：在现有状态面板下方有本地发送拖拽区与“选择文件/选择文件夹/取消导入”。普通文件通过仅回环、有效 token、同源校验的原始流 API 进入 PC→手机发送队列，不走上传递增接口，也不写上传目录；文件夹由 Edge/Chromium `webkitGetAsEntry()`/FileSystem API 递归读取各项，逐项流式 POST 给本地 Go 服务，服务端用 `archive/zip` 流式写出临时 ZIP 后再入发送队列。浏览器不在内存里生成整包 ZIP；失败的半成品会清理。
+- **浏览器限制/回退**：拖入文件夹需要支持 FileSystem API 的浏览器和权限；不支持、权限拒绝、文件过大、上传中断或点“取消导入”时页面明确提示，并建议改用 PC 浮窗拖拽或“选择文件夹”。页面“选择文件夹”使用 `webkitdirectory`，能提供非空目录结构，但浏览器不会暴露完全空的目录，因此要保留空目录条目请用支持的文件系统拖拽或 PC 浮窗。“仅上传”独立模式的 `/local/<token>` 没有发送服务，不显示发送拖拽区。
+- **页面状态轮询**：本地页显示当前发送队列、打包百分比、临时 ZIP 大小、错误和发送状态；`/api/status` 只返回安全字段（无 token、无绝对保存路径）。页面隐藏时停止定时轮询，回到可见才恢复。
+- **UNVERIFIED**：真实 Windows Explorer 用鼠标拖入文件/文件夹并悬停、真实鼠标点击文件夹选择对话框和托盘，以及真实 iPhone/Android 保存 ZIP 未在本机自动验证；普通文件/文件夹拖拽的队列逻辑、压缩、清理和 API 由自动测试覆盖。
 
 ## 独立模式（保留回退）
 
@@ -206,4 +217,4 @@ go run ./cmd/perfbench -binary dist/vapralan.exe -phase after -bytes 1073741824 
 
 开发约定见 [AGENTS.md](AGENTS.md)，结构和安全边界见 [docs/architecture.md](docs/architecture.md)，逐项验收证据/未验证项见 [docs/acceptance.md](docs/acceptance.md)。本轮 PC UI、iOS 工程、GitHub 发布准备与最终验收见 [docs/pc-ui-release-report.md](docs/pc-ui-release-report.md)；上一轮传输整合/性能报告见 [docs/performance-report.md](docs/performance-report.md)。前次保存目录与远程模式报告在 [docs/optimization-report.md](docs/optimization-report.md)，上一阶段仅发送报告在 [docs/send-report.md](docs/send-report.md)，自动结果见 [docs/acceptance-results.md](docs/acceptance-results.md) / [.json](docs/acceptance-results.json)。Android 工程说明见 [android/README.md](android/README.md)，iOS 工程说明见 [ios/README.md](ios/README.md)。发布安全见 [SECURITY.md](SECURITY.md)。
 
-最终 exe（本轮）：`4a7d6bef78242f7157e399652f8c0bd81cfdc3775c1d7a5a3e7b06b372e1b9b8`（16,647,168 字节，CGO_ENABLED=0）。APK 未改动：`1e4e256bda5b051e13785dc85a9dba9ecf98c90272807568ecbeb26d2718c061`（3,600,932 字节）。最终真实 exe 验收 **29 PASS / 0 FAIL / 1 SKIP / 11 UNVERIFIED**；SKIP 是非管理员防火墙未执行，真机/真实鼠标项保持未验证。iOS 本机编译/签名 BLOCKED；发布包见 `release/v0.2.0-preview.1/`（本地，未 push）。
+最终 exe（本轮）：`33bf3e7702013951b8b6dea8b409d05a4ebdbabc7299ac9b3aa522dcf0ff879d`（16,961,024 字节，CGO_ENABLED=0）。APK 未改动：`1e4e256bda5b051e13785dc85a9dba9ecf98c90272807568ecbeb26d2718c061`（3,600,932 字节）。最终真实 exe 验收 **29 PASS / 0 FAIL / 1 SKIP / 11 UNVERIFIED**；SKIP 是非管理员防火墙未执行，真机/真实鼠标项保持未验证。iOS 本机编译/签名 BLOCKED；发布包见 `release/v0.2.0-preview.1/`（本地，未 push）。

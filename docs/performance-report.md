@@ -2,7 +2,7 @@
 
 日期：2026-12-23（Asia/Shanghai）
 
-> **历史阶段说明（2026-12-24）：** 本报告描述上一轮 exe `7a682c6f…bf9b` 的传输基准。当前轮已把 `vapralan.exe start` 改为默认只显示统一浮窗、新增 UI 重构/iOS 工程/发布准备，最终 exe 为 `4a7d6bef…b9b8`。本轮没有改上传/发送数据路径或协议，回归与新的观察值见 [pc-ui-release-report.md](pc-ui-release-report.md) 及 `perf-ui-round-*.json`；旧基线与本报告仍用于说明已采用的传输优化，不应把新轮测量噪声当作进一步提速。
+> **历史阶段说明（2026-12-24）：** 本报告描述上一轮 exe `7a682c6f…bf9b` 的传输基准。当前轮已把 `vapralan.exe start` 改为默认只显示统一浮窗、新增 UI 重构/iOS 工程/发布准备，最终 exe 为 `33bf3e77…879d`。本轮没有改上传/发送数据路径或协议，回归与新的观察值见 [pc-ui-release-report.md](pc-ui-release-report.md) 及 `perf-ui-round-*.json`；旧基线与本报告仍用于说明已采用的传输优化，不应把新轮测量噪声当作进一步提速。
 
 上一轮 Windows exe：`dist/vapralan.exe`，SHA-256 `7a682c6f1b4a1792c91bbbee4e06fccfe00845152f4ea703f5e6532ef505bf9b`（16,537,088 字节，CGO_ENABLED=0 构建）。  
 最终 Android APK：`dist/VapraReceiver-debug.apk`，SHA-256 `1e4e256bda5b051e13785dc85a9dba9ecf98c90272807568ecbeb26d2718c061`（3,600,932 字节，debug）。  

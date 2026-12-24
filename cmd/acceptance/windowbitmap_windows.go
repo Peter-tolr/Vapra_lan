@@ -60,9 +60,9 @@ func checkIntegratedWindowQR(a *acceptanceRun) {
 		if e != nil {
 			return "", "", e
 		}
-		// At width 800 the two cards are stacked (card 420 + gap 12).
-		// Crop each 300 px QR box from the actual paint buffer.
-		for _, crop := range []image.Rectangle{image.Rect(28, 144, 336, 452), image.Rect(28, 576, 336, 884)} {
+		// At width 800 the two cards are stacked below the top bar and 44px
+		// drop row (card 420 + gap 12). Crop each 300 px QR box from the buffer.
+		for _, crop := range []image.Rectangle{image.Rect(28, 196, 336, 504), image.Rect(28, 628, 336, 936)} {
 			if _, e := decodeImageQR(narrow.SubImage(crop)); e != nil {
 				return "", "", fmt.Errorf("narrow stacked window QR: %w", e)
 			}

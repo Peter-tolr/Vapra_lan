@@ -77,7 +77,7 @@ func snapshotNeedsImmediatePaint(prev map[string]string, snap sendpc.Snapshot) b
 			continue
 		}
 		switch it.State {
-		case "done", "failed", "canceled", "verifying", "waiting", "canceling":
+		case "packing", "done", "failed", "canceled", "verifying", "waiting", "canceling":
 			return true
 		}
 	}

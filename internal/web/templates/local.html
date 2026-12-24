@@ -27,6 +27,29 @@
     </section>
     {{end}}
 
+    {{if .SendDrop}}
+    <section class="send-drop-panel" aria-label="电脑到手机发送拖拽区">
+      <h2>电脑 → 手机：拖拽发送</h2>
+      <div class="send-drop-zone" id="send-drop-zone" tabindex="0" role="group" aria-describedby="send-drop-help">
+        <p class="send-drop-title">把文件或文件夹拖到这里</p>
+        <p class="send-drop-help" id="send-drop-help">普通文件原样发送；文件夹由电脑流式打包成标准 ZIP 后发送。手机只保存 ZIP，不自动解压；ZIP 保留目录结构，空目录也会保留。</p>
+        <div class="send-drop-actions">
+          <button type="button" id="send-pick-files" class="settings-button">选择文件</button>
+          <button type="button" id="send-pick-folder" class="settings-button">选择文件夹</button>
+          <button type="button" id="send-import-cancel" class="settings-button" hidden>取消导入</button>
+        </div>
+        <input id="send-file-input" type="file" multiple hidden>
+        <input id="send-folder-input" type="file" webkitdirectory multiple hidden>
+        <p class="send-drop-fallback">浏览器拖入文件夹需要 Edge/Chromium 的 FileSystem API；不支持、权限拒绝或失败时，请改用 PC 浮窗拖拽或“选择文件夹”。</p>
+      </div>
+      <p id="send-drop-status" class="send-drop-status" role="status" aria-live="polite"></p>
+      <p id="local-import-status" class="send-drop-status" role="status" aria-live="polite"></p>
+      <div class="local-send-queue" id="local-send-queue">
+        <h3>当前发送队列</h3>
+        <ul id="local-send-queue-list" class="queue-list"></ul>
+      </div>
+    </section>
+    {{end}}
     {{if .HasUpload}}
     <section class="qr-panel" id="upload-qr-panel" data-role="upload" aria-label="手机到电脑的上传二维码">
       {{if .Integrated}}<h2>手机 → 电脑（浏览器扫码上传）</h2>{{end}}

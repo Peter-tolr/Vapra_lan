@@ -31,10 +31,10 @@ func TestIntegratedWindowNarrowStackedQRBitmap(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// At width 800 the cards are stacked: upload top starts at y=106, send
-	// below it by card height 420 + gap 12, and each QR box is 300 px.
-	uploadCrop := img.SubImage(image.Rect(28, 144, 336, 452))
-	sendCrop := img.SubImage(image.Rect(28, 576, 336, 884))
+	// At width 800 the cards are stacked below the top bar and 44px drop
+	// row: upload QR starts at y=200, send below by card height 420 + gap 12.
+	uploadCrop := img.SubImage(image.Rect(28, 196, 336, 504))
+	sendCrop := img.SubImage(image.Rect(28, 628, 336, 936))
 	gotUp, errUp := tryDecodeImageQR(uploadCrop)
 	gotSend, errSend := tryDecodeImageQR(sendCrop)
 	if errUp != nil || errSend != nil || gotUp != uploadURL || gotSend != srv.Pairing().URI {
@@ -56,7 +56,7 @@ func TestRepaintPolicyImmediateTerminalAndThrottlePrimitives(t *testing.T) {
 	if snapshotNeedsImmediatePaint(prev, snap) {
 		t.Fatal("progress-only update should stay on the throttled path")
 	}
-	for _, state := range []string{"done", "failed", "canceled", "verifying", "waiting"} {
+	for _, state := range []string{"packing", "done", "failed", "canceled", "verifying", "waiting"} {
 		snap.Items[0].State = state
 		if !snapshotNeedsImmediatePaint(prev, snap) {
 			t.Fatalf("state %q should paint without waiting for the progress throttle", state)

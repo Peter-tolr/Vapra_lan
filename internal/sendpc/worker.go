@@ -51,8 +51,18 @@ type attemptOutcome struct {
 
 func (s *Server) nextRunnableLocked() *Item {
 	for _, it := range s.items {
-		if it.State == "queued" || it.State == "waiting" {
+		switch it.State {
+		case "done", "failed", "canceled":
+			continue
+		case "queued", "waiting":
+			// Preserve queue order: a later file must not overtake an earlier
+			// folder whose ZIP is still being produced.
+			if it.Kind == "folder" && it.archivePath == "" {
+				return nil
+			}
 			return it
+		default:
+			return nil
 		}
 	}
 	return nil
@@ -92,6 +102,7 @@ func (s *Server) workerLoop() {
 		if s.current == att {
 			s.current = nil
 		}
+		var remove string
 		switch out.kind {
 		case "done":
 			it.State = "done"
@@ -101,14 +112,17 @@ func (s *Server) workerLoop() {
 			it.SHA256 = out.ack.SHA256
 			it.SavedName = out.ack.SavedName
 			it.SavedPath = out.ack.SavedPath
+			remove = detachTemporaryLocked(it)
 		case "canceled":
 			it.State = "canceled"
 			it.ErrorCode = "CANCELED"
 			it.ErrorMessage = out.message
+			remove = detachTemporaryLocked(it)
 		case "failed":
 			it.State = "failed"
 			it.ErrorCode = out.code
 			it.ErrorMessage = out.message
+			remove = detachTemporaryLocked(it)
 		case "disconnected":
 			it.State = "waiting"
 			it.ErrorCode = ""
@@ -117,6 +131,9 @@ func (s *Server) workerLoop() {
 		s.changed()
 		s.cond.Broadcast()
 		s.mu.Unlock()
+		if remove != "" {
+			_ = os.Remove(remove)
+		}
 	}
 }
 
@@ -160,7 +177,7 @@ func (s *Server) sendAttempt(att *attempt, buf []byte) attemptOutcome {
 		return *o
 	}
 	it := att.item
-	f, err := os.Open(it.SourcePath)
+	f, err := os.Open(it.sendPath())
 	if err != nil {
 		return attemptOutcome{kind: "failed", code: "FILE_OPEN_FAILED", message: "无法打开源文件"}
 	}

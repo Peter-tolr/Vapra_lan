@@ -67,9 +67,13 @@ go run ./cmd/perfbench -binary dist/vapralan.exe -phase after -bytes 1073741824 
 - 协议 v1：TCP 长连接、4 字节大端长度前缀（最大帧 = 4 MiB + 64 KiB，控制 JSON / 二进制分片 kind 区分），hello 校验 token/版本后才 hello_ok；长度、序号、文件大小、可选最大文件大小必须严格校验。一个已连接手机，第二个 `PHONE_BUSY`，错误/空 token `TOKEN_INVALID`；断开后允许重新扫码或同 token 自动重连。
 - 发送队列串行；file_begin → 4 MiB 分片（index/length）→ file_end(SHA-256) → 手机 file_ack(savedName,savedPath,size,sha256)。手机先在私有临时文件流式写入并增量 SHA-256；校验一致后才原子发布，失败必须删临时文件并回 error（如 `CHECKSUM_MISMATCH`），不得发布半文件。PC 发送时流式读文件并增量 SHA-256，不把整个文件读入内存。
 - 取消/失败/心跳显式处理。断线后 PC 将当前文件置为等待重连并重发当前文件，后续队列不被单个失败阻塞；PC 的取消/重试与手机重试/取消消息都要有测试覆盖。手机文件名安全规则与现有 `filename.Sanitize` 一致，重名绝不覆盖，按 `name(1).ext` 生成并让回执返回实际名/路径。
-- PC 端默认是纯 Go Win32 浮窗/托盘：`DragAcceptFiles`/`WM_DROPFILES` 接收多文件，另有“选择文件”原生对话框；显示二维码、host/port/token、已连接设备、队列进度、取消/重试。关闭或最小化到托盘不退出发送服务，托盘右键有明确退出。不得引入 Electron/Node/WebView/CGO；无法真实自动验证的拖拽交互要标 UNVERIFIED。`-no-window` 仅自动化/排障，不替代默认浮窗。
+- PC 端默认是纯 Go Win32 浮窗/托盘：浮窗和独立 send 窗口都有明显拖拽区（拖动悬停高亮），`DragAcceptFiles`/`WM_DROPFILES` + COM `IDropTarget` 接收一个或多个文件/文件夹及混合内容；另有“选择文件”原生多选和“选择文件夹”原生目录对话框。显示二维码、host/port/token、已连接设备、队列进度、取消/重试。关闭或最小化到托盘不退出发送服务，托盘右键有明确退出。不得引入 Electron/Node/WebView/CGO；无法真实自动验证的拖拽交互要标 UNVERIFIED。`-no-window` 仅自动化/排障，不替代默认浮窗。
+- 拖入普通文件必须保持原流程直接入发送队列，不改协议、不打包。文件夹由 Go `archive/zip` 流式写入发送专用暂存目录中的唯一临时 ZIP（默认 `%LOCALAPPDATA%\VapraLan\send-staging`，启动清残留），不得把整个文件夹或 ZIP 读入内存；打包与发送串行/显式排队且保持队列顺序，UI 线程不阻塞。
+- 文件夹 ZIP 规则：条目用相对路径与正斜杠，禁止绝对路径和 `..`，保留子目录、空目录条目和 Unicode 名称；默认不跟随符号链接/重解析点/目录联接，遇到应明确失败或提示而不能静默丢内容；权限不足、文件占用、读取失败、磁盘不足或 ZIP 超过 `-max-file-bytes` 必须成可见失败项；不得截断/发布半包。ZIP 名 `文件夹名.zip`，同名按现有 `name(1).ext` 规则生成 `(1)`，手机已有文件仍绝不覆盖；完成后走普通文件 send v1。UI 要显示“打包中 x%”/“正在压缩”、临时 ZIP 大小、原名和最终 ZIP 名。
+- ZIP 临时文件须在发送成功、取消、失败和进程关闭时清理；取消“打包中”必须停止遍历/关闭 ZIP/清理半包，取消“发送中”沿用原取消帧与清理；PC 文件夹失败重试可从原目录重打包，浏览器临时 ZIP 清理后不可重发。进程启动清理发送暂存残留。手机端不改协议，只把 ZIP 当普通文件保存到 Downloads/VapraLan（iOS Documents），不自动解压。
+- 本地管理页 `/local/<token>`（有发送服务的 `start` 模式）也必须有拖拽区和“选择文件/选择文件夹/取消导入”：仅回环 + 有效 token + 同源校验；普通文件经同源原始流 API 直接入 PC→手机发送队列，不得误用上传递增接口或上传目录；文件夹由 Edge/Chromium `webkitGetAsEntry()`/FileSystem API 递归读取相对路径并逐项流式上传，由 Go 服务端流式打包后入队，禁止浏览器整包读入内存。严格拒绝绝对路径、`..`、反斜杠、控制字符、空段等；失败/取消/超限清理临时 ZIP。浏览器不支持文件夹读取、权限拒绝、过大或用户取消必须明确提示并可回退 PC 浮窗拖拽或“选择文件夹”；`webkitdirectory` 选不到完全空目录的限制需在文档说明。本地状态区显示发送队列/打包进度，只有页面可见时轮询，隐藏停止。
 - Android 工程在 `android/`：原生 Kotlin，minSdk 26，独立 Gradle wrapper；扫码用 ZXing embedded，也可手动输入 host/port/token。前台服务必须声明 `dataSync` 类型与 `FOREGROUND_SERVICE_DATA_SYNC`，Android 13+ 请求 `POST_NOTIFICATIONS`；只主动连 RFC1918 PC，不用 VPN/互联网，不监听。Android 10+ 用 MediaStore Downloads + `IS_PENDING` 发布到 `Download/VapraLan`，API 26–28 用公开 Downloads 并请求存储权限；可选 `SYSTEM_ALERT_WINDOW` 悬浮窗只显示状态/进度。不得用模拟客户端结果冒充真机。
-- Android 构建输出 `dist/VapraReceiver-debug.apk`（包名 `com.vapralan.receiver`，minSdk 26）。必须记录 JDK/SDK/Gradle 工具的版本、URL、校验和与构建时间；工具放仓库外临时目录，不改系统/用户环境变量。若无法构建就保留完整工程并明确 BLOCKED，不伪造 APK。本轮保留 Android 工程、APK、协议与配对 URI 不变。
+- Android 构建输出 `dist/VapraReceiver-debug.apk`（包名 `com.vapralan.receiver`，minSdk 26）。必须记录 JDK/SDK/Android SDK/Gradle 工具的版本、URL、校验和与构建时间；工具放仓库外临时目录，不改系统/用户环境变量。若无法构建就保留完整工程并明确 BLOCKED，不伪造 APK。本轮保留 Android 工程、APK、协议与配对 URI 不变。
 
 ### iOS 原生接收端与 GitHub 发布（本轮新增）
 

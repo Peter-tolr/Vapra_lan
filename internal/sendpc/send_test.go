@@ -41,7 +41,7 @@ func (l *lockedLog) String() string {
 func startTestSend(t *testing.T, max int64) (*Server, *lockedLog) {
 	t.Helper()
 	log := &lockedLog{}
-	srv, err := Start(Config{Port: 0, Host: "192.168.1.50", PCName: "Test PC", MaxFileBytes: max, AccessLog: log, Token: "send-unit-test-token-1234567890"})
+	srv, err := Start(Config{Port: 0, Host: "192.168.1.50", PCName: "Test PC", MaxFileBytes: max, AccessLog: log, Token: "send-unit-test-token-1234567890", StagingDir: t.TempDir()})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -378,8 +378,11 @@ func TestEnqueueInvalidNameAndMissingFileAreVisibleFailures(t *testing.T) {
 	if len(snap.Items) != 3 {
 		t.Fatalf("items=%+v", snap.Items)
 	}
-	if snap.Items[0].State != "failed" || snap.Items[0].ErrorCode != "INVALID_NAME" || snap.Items[1].ErrorCode != "FILE_NOT_FOUND" || snap.Items[2].ErrorCode != "NOT_A_FILE" {
+	if snap.Items[0].State != "failed" || snap.Items[0].ErrorCode != "INVALID_NAME" || snap.Items[1].ErrorCode != "FILE_NOT_FOUND" {
 		t.Fatalf("invalid queue failures=%+v", snap.Items)
+	}
+	if snap.Items[2].Kind != "folder" || snap.Items[2].State == "failed" {
+		t.Fatalf("directory should become a queued folder ZIP job, not NOT_A_FILE: %+v", snap.Items[2])
 	}
 }
 

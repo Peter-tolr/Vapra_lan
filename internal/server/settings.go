@@ -164,6 +164,7 @@ func (s *Server) Close() {
 	if agent != nil {
 		agent.Stop()
 	}
+	s.closePendingLocalImport()
 }
 
 func sameLocalOrigin(r *http.Request, origin string) bool {

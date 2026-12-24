@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "phase": "ui-round-final-public-warning",
-  "generatedAt": "2026-12-24T20:21:14+08:00",
-  "binarySha256": "4a7d6bef78242f7157e399652f8c0bd81cfdc3775c1d7a5a3e7b06b372e1b9b8",
+  "phase": "ui-round-final-dragzip",
+  "generatedAt": "2026-12-24T21:38:43+08:00",
+  "binarySha256": "33bf3e7702013951b8b6dea8b409d05a4ebdbabc7299ac9b3aa522dcf0ff879d",
   "bytes": 1073741824,
   "os": "windows",
   "arch": "amd64",
@@ -13,138 +13,138 @@
       "address": "loopback",
       "samples": [
         {
-          "ttfb": 6.300000071525574,
-          "dcl": 40.700000047683716,
-          "load": 44.89999997615814,
+          "ttfb": 20.200000047683716,
+          "dcl": 67.5,
+          "load": 70,
           "requests": 3,
-          "transfer": 36146,
+          "transfer": 37985,
           "external": 0
         },
         {
-          "ttfb": 3.4000000953674316,
-          "dcl": 19.5,
-          "load": 20.5,
+          "ttfb": 3.8000000715255737,
+          "dcl": 27.700000047683716,
+          "load": 29.300000071525574,
           "requests": 3,
-          "transfer": 36146,
+          "transfer": 37985,
           "external": 0
         },
         {
-          "ttfb": 4.300000071525574,
-          "dcl": 16.300000071525574,
-          "load": 17.40000009536743,
+          "ttfb": 3.700000047683716,
+          "dcl": 23.100000023841858,
+          "load": 24.5,
           "requests": 3,
-          "transfer": 36146,
+          "transfer": 37985,
           "external": 0
         },
         {
-          "ttfb": 2.899999976158142,
-          "dcl": 18.600000023841858,
-          "load": 19.700000047683716,
+          "ttfb": 3.399999976158142,
+          "dcl": 22.100000023841858,
+          "load": 23.200000047683716,
           "requests": 3,
-          "transfer": 36146,
+          "transfer": 37985,
           "external": 0
         },
         {
-          "ttfb": 3.100000023841858,
-          "dcl": 17.700000047683716,
-          "load": 18.600000023841858,
+          "ttfb": 5.399999976158142,
+          "dcl": 22.799999952316284,
+          "load": 24.100000023841858,
           "requests": 3,
-          "transfer": 36146,
+          "transfer": 37985,
           "external": 0
         }
       ],
-      "medianTtfbMs": 3.4000000953674316,
-      "medianDomContentLoadedMs": 18.600000023841858,
-      "medianLoadMs": 19.700000047683716
+      "medianTtfbMs": 3.8000000715255737,
+      "medianDomContentLoadedMs": 23.100000023841858,
+      "medianLoadMs": 24.5
     },
     {
       "address": "lan",
       "samples": [
         {
-          "ttfb": 6,
-          "dcl": 35.199999928474426,
-          "load": 39.699999928474426,
+          "ttfb": 6.600000023841858,
+          "dcl": 38.89999997615814,
+          "load": 44.5,
           "requests": 3,
-          "transfer": 36146,
+          "transfer": 37985,
+          "external": 0
+        },
+        {
+          "ttfb": 4.600000023841858,
+          "dcl": 43.800000071525574,
+          "load": 45.40000009536743,
+          "requests": 3,
+          "transfer": 37985,
+          "external": 0
+        },
+        {
+          "ttfb": 3.5,
+          "dcl": 22.100000023841858,
+          "load": 23.600000023841858,
+          "requests": 3,
+          "transfer": 37985,
+          "external": 0
+        },
+        {
+          "ttfb": 4.100000023841858,
+          "dcl": 31.5,
+          "load": 32.699999928474426,
+          "requests": 3,
+          "transfer": 37985,
           "external": 0
         },
         {
           "ttfb": 3.399999976158142,
-          "dcl": 24.899999976158142,
-          "load": 27.100000023841858,
+          "dcl": 29.299999952316284,
+          "load": 30.5,
           "requests": 3,
-          "transfer": 36146,
-          "external": 0
-        },
-        {
-          "ttfb": 2.899999976158142,
-          "dcl": 27.600000023841858,
-          "load": 28.700000047683716,
-          "requests": 3,
-          "transfer": 36146,
-          "external": 0
-        },
-        {
-          "ttfb": 4.099999904632568,
-          "dcl": 27,
-          "load": 28.199999928474426,
-          "requests": 3,
-          "transfer": 36146,
-          "external": 0
-        },
-        {
-          "ttfb": 3.399999976158142,
-          "dcl": 35.5,
-          "load": 36.799999952316284,
-          "requests": 3,
-          "transfer": 36146,
+          "transfer": 37985,
           "external": 0
         }
       ],
-      "medianTtfbMs": 3.399999976158142,
-      "medianDomContentLoadedMs": 27.600000023841858,
-      "medianLoadMs": 28.700000047683716
+      "medianTtfbMs": 4.100000023841858,
+      "medianDomContentLoadedMs": 31.5,
+      "medianLoadMs": 32.699999928474426
     }
   ],
   "httpUpload": {
     "bytes": 1073741824,
-    "elapsedMs": 9680.298,
-    "mbPerSec": 110.92032057771439,
+    "elapsedMs": 12415.41,
+    "mbPerSec": 86.48460383922396,
     "totalChunks": 256,
     "chunkSize": 4194304,
-    "avgChunkMs": 20.243296874999995,
-    "p50ChunkMs": 17.969,
-    "p95ChunkMs": 34.726,
-    "initMs": 7.859,
-    "completeMs": 4490.039,
-    "serverPeakMiB": 19.69921875,
+    "avgChunkMs": 30.509484374999996,
+    "p50ChunkMs": 25.381,
+    "p95ChunkMs": 77.487,
+    "initMs": 6.594,
+    "completeMs": 4598.279,
+    "serverPeakMiB": 19.96875,
     "newConnections": 1,
     "reusedConnections": 257,
     "sha256Ok": true
   },
   "jsSha256": {
     "bytes": 1073741824,
-    "elapsedMs": 9363.700000047684,
-    "mbPerSec": 114.67067761617011
+    "elapsedMs": 9656.199999928474,
+    "mbPerSec": 111.19714007662988
   },
   "browserUpload": {
     "bytes": 1073741824,
-    "elapsedMs": 94658.039,
-    "mbPerSec": 11.343377016293354,
-    "hashMs": 14892.999999523163,
-    "hashShare": 0.15733482642273408,
+    "elapsedMs": 94373.405,
+    "mbPerSec": 11.377589051162925,
+    "hashMs": 15981.499999761581,
+    "hashShare": 0.16934398609519227,
     "sha256Ok": true,
     "state": "done"
   },
   "tcpSend": {
     "bytes": 1073741824,
-    "elapsedMs": 5865.771,
-    "mbPerSec": 183.05211495463718,
+    "elapsedMs": 5297.327,
+    "mbPerSec": 202.69502028674046,
     "chunks": 256,
     "chunkSize": 4194304,
-    "avgChunkMs": 22.904628906249997,
-    "pcPeakMiB": 17.56640625,
-    "simPeakMiB": 194.05078125,
+    "avgChunkMs": 20.57502734375,
+    "pcPeakMiB": 17.61328125,
+    "simPeakMiB": 175.296875,
     "sha256Ok": true,
     "sendBufRequested": 0,
     "sendBufAccepted": 65536,

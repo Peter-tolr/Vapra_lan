@@ -20,6 +20,7 @@ import (
 	"vapralan/internal/oserr"
 	"vapralan/internal/qr"
 	"vapralan/internal/remote"
+	"vapralan/internal/sendpc"
 	"vapralan/internal/token"
 	"vapralan/internal/upload"
 	"vapralan/internal/web"
@@ -49,6 +50,7 @@ type Options struct {
 	Integrated      bool
 	LockLAN         bool
 	SendStatus      func() SendStatus
+	Send            *sendpc.Server
 }
 
 // SendStatus is the token-free read-only send panel. PairURI and QR are used
@@ -98,8 +100,11 @@ type Server struct {
 	integrated    bool
 	lockLAN       bool
 	sendStatus    func() SendStatus
+	send          *sendpc.Server
 	perf          *perfStore
 	uploadPage    []byte
+	sendImportMu  sync.Mutex
+	sendImport    *localSendArchive
 }
 
 type LocalData struct {
@@ -132,6 +137,7 @@ type LocalData struct {
 	SendPairURI   string
 	SendToken     string
 	SendQR        template.HTML
+	SendDrop      bool
 }
 
 type QuickDir struct {
@@ -170,7 +176,7 @@ func New(opts Options) (*Server, error) {
 		assets: make(map[string][]byte), accessLog: opts.AccessLog,
 		diagLines: append([]string(nil), opts.DiagLines...), advice: opts.Advice,
 		mode: ModeLAN, remoteRelay: strings.TrimSpace(opts.RemoteRelay), remoteCAFile: strings.TrimSpace(opts.RemoteCAFile),
-		integrated: opts.Integrated, sendStatus: opts.SendStatus,
+		integrated: opts.Integrated, sendStatus: opts.SendStatus, send: opts.Send,
 		lockLAN: opts.LockLAN,
 		perf:    newPerfStore(),
 	}
@@ -281,6 +287,12 @@ const (
 	routeHealthz
 	routeDirectorySetting
 	routeModeSetting
+	routeLocalSendFile
+	routeLocalSendArchiveBegin
+	routeLocalSendArchiveDir
+	routeLocalSendArchiveFile
+	routeLocalSendArchiveComplete
+	routeLocalSendArchiveCancel
 )
 
 type route struct {
@@ -380,6 +392,26 @@ func matchRoute(path string) (route, bool) {
 				return route{kind: routeLocalStatus, allow: "GET", token: parts[0]}, true
 			case "perf":
 				return route{kind: routePerf, allow: "POST", token: parts[0], id: "local"}, true
+			}
+		}
+		if len(parts) == 4 && parts[0] != "" && parts[1] == "api" && parts[2] == "send" {
+			switch parts[3] {
+			case "file":
+				return route{kind: routeLocalSendFile, allow: "POST", token: parts[0]}, true
+			case "archive":
+				return route{kind: routeLocalSendArchiveBegin, allow: "POST", token: parts[0]}, true
+			}
+		}
+		if len(parts) == 6 && parts[0] != "" && parts[1] == "api" && parts[2] == "send" && parts[3] == "archive" && parts[4] != "" {
+			switch parts[5] {
+			case "dir":
+				return route{kind: routeLocalSendArchiveDir, allow: "POST", token: parts[0], id: parts[4]}, true
+			case "file":
+				return route{kind: routeLocalSendArchiveFile, allow: "POST", token: parts[0], id: parts[4]}, true
+			case "complete":
+				return route{kind: routeLocalSendArchiveComplete, allow: "POST", token: parts[0], id: parts[4]}, true
+			case "cancel":
+				return route{kind: routeLocalSendArchiveCancel, allow: "POST", token: parts[0], id: parts[4]}, true
 			}
 		}
 	}
@@ -529,7 +561,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		writeAPIError(out, apperr.New(403, "MODE_UNAVAILABLE", "当前是远程模式，局域网直连入口已关闭；请使用电脑本地页或远程加密链接"))
 		return
 	}
-	if (rt.kind == routeLocal || rt.kind == routeLocalStatus || rt.kind == routeDirectorySetting || rt.kind == routeModeSetting || (rt.kind == routePerf && rt.id == "local")) && !src.IsLoopback() {
+	if (rt.kind == routeLocal || rt.kind == routeLocalStatus || rt.kind == routeDirectorySetting || rt.kind == routeModeSetting || rt.kind == routeLocalSendFile || rt.kind == routeLocalSendArchiveBegin || rt.kind == routeLocalSendArchiveDir || rt.kind == routeLocalSendArchiveFile || rt.kind == routeLocalSendArchiveComplete || rt.kind == routeLocalSendArchiveCancel || (rt.kind == routePerf && rt.id == "local")) && !src.IsLoopback() {
 		writeAPIError(out, apperr.New(403, "LOCAL_ONLY", "本地页面只允许回环访问"))
 		return
 	}
@@ -550,6 +582,18 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		s.handleSetDirectory(out, r)
 	case routeModeSetting:
 		s.handleSetMode(out, r)
+	case routeLocalSendFile:
+		s.handleLocalSendFile(out, r)
+	case routeLocalSendArchiveBegin:
+		s.handleLocalArchiveBegin(out, r)
+	case routeLocalSendArchiveDir:
+		s.handleLocalArchiveDir(out, r, rt.id)
+	case routeLocalSendArchiveFile:
+		s.handleLocalArchiveFile(out, r, rt.id)
+	case routeLocalSendArchiveComplete:
+		s.handleLocalArchiveComplete(out, r, rt.id)
+	case routeLocalSendArchiveCancel:
+		s.handleLocalArchiveCancel(out, r, rt.id)
 	case routeInit:
 		s.handleInit(out, r)
 	case routeStatus:
@@ -635,6 +679,18 @@ func routeForLog(path string) string {
 		return "/local/{token}/api/directory"
 	case routeModeSetting:
 		return "/local/{token}/api/mode"
+	case routeLocalSendFile:
+		return "/local/{token}/api/send/file"
+	case routeLocalSendArchiveBegin:
+		return "/local/{token}/api/send/archive"
+	case routeLocalSendArchiveDir:
+		return "/local/{token}/api/send/archive/{id}/dir"
+	case routeLocalSendArchiveFile:
+		return "/local/{token}/api/send/archive/{id}/file"
+	case routeLocalSendArchiveComplete:
+		return "/local/{token}/api/send/archive/{id}/complete"
+	case routeLocalSendArchiveCancel:
+		return "/local/{token}/api/send/archive/{id}/cancel"
 	case routeHealthz:
 		return "/healthz"
 	default:
@@ -743,6 +799,7 @@ func (s *Server) handleLocal(w http.ResponseWriter) {
 	}
 	if s.integrated {
 		data.Integrated = true
+		data.SendDrop = s.send != nil
 		data.Roles = "upload,send"
 		data.UploadReady = true
 		if s.sendStatus != nil {
@@ -800,6 +857,13 @@ func (s *Server) handleLocalStatus(w http.ResponseWriter) {
 			info["device"] = st.Device
 			info["sendPort"] = st.Port
 			info["sendHost"] = st.Host
+		}
+	}
+	if s.send != nil {
+		snap := s.send.Snapshot()
+		info["sendQueue"] = localSendQueueItems(snap)
+		if imp := s.localImportStatus(); imp != nil {
+			info["localImport"] = imp
 		}
 	}
 	writeJSON(w, 200, info)

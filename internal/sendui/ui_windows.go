@@ -88,14 +88,17 @@ var (
 	pRestoreDC              = gdi32.NewProc("RestoreDC")
 	pIntersectClipRect      = gdi32.NewProc("IntersectClipRect")
 
-	pDragAcceptFiles = shell32.NewProc("DragAcceptFiles")
-	pDragQueryFileW  = shell32.NewProc("DragQueryFileW")
-	pDragFinish      = shell32.NewProc("DragFinish")
-	pShellNotifyIcon = shell32.NewProc("Shell_NotifyIconW")
-	pGetOpenFileName = comdlg32.NewProc("GetOpenFileNameW")
-	pCommDlgExtError = comdlg32.NewProc("CommDlgExtendedError")
-	pShellExecuteW   = shell32.NewProc("ShellExecuteW")
-	pGetModuleHandle = kernel32.NewProc("GetModuleHandleW")
+	pDragAcceptFiles      = shell32.NewProc("DragAcceptFiles")
+	pDragQueryFileW       = shell32.NewProc("DragQueryFileW")
+	pDragFinish           = shell32.NewProc("DragFinish")
+	pShellNotifyIcon      = shell32.NewProc("Shell_NotifyIconW")
+	pGetOpenFileName      = comdlg32.NewProc("GetOpenFileNameW")
+	pCommDlgExtError      = comdlg32.NewProc("CommDlgExtendedError")
+	pShellExecuteW        = shell32.NewProc("ShellExecuteW")
+	pGetModuleHandle      = kernel32.NewProc("GetModuleHandleW")
+	pSHBrowseForFolderW   = shell32.NewProc("SHBrowseForFolderW")
+	pSHGetPathFromIDListW = shell32.NewProc("SHGetPathFromIDListW")
+	pCoTaskMemFree        = ole32.NewProc("CoTaskMemFree")
 )
 
 const (
@@ -227,6 +230,17 @@ type openFileNameW struct {
 	FlagsEx           uint32
 }
 
+type browseInfoW struct {
+	HwndOwner      uintptr
+	PidlRoot       uintptr
+	PszDisplayName *uint16
+	LpszTitle      *uint16
+	UlFlags        uint32
+	Lpfn           uintptr
+	LParam         uintptr
+	IImage         int32
+}
+
 type hitArea struct {
 	kind  string
 	id    string
@@ -257,6 +271,7 @@ type sendUI struct {
 	queueScroll      int
 	queueCollapsed   bool
 	cardsView        winRect
+	dropView         winRect
 	queueView        winRect
 	queueRowsView    winRect
 	maxCardsScroll   int
@@ -452,6 +467,35 @@ func (u *sendUI) chooseFiles() {
 	u.invalidate()
 }
 
+func (u *sendUI) chooseFolder() {
+	title, _ := windows.UTF16PtrFromString("选择要发送的文件夹（打包为 ZIP）")
+	display := make([]uint16, 260)
+	bi := browseInfoW{
+		HwndOwner: u.hwnd, PszDisplayName: &display[0], LpszTitle: title,
+		UlFlags: 0x0001 | 0x0040, // BIF_RETURNONLYFSDIRS | BIF_NEWDIALOGSTYLE
+	}
+	hr := call(pOleInitialize, 0)
+	if hr == 0 || hr == 1 {
+		defer call(pOleUninitialize)
+	}
+	pidl := call(pSHBrowseForFolderW, uintptr(unsafe.Pointer(&bi)))
+	runtime.KeepAlive(title)
+	runtime.KeepAlive(display)
+	runtime.KeepAlive(bi)
+	if pidl == 0 {
+		return
+	}
+	buf := make([]uint16, 32768)
+	ok := call(pSHGetPathFromIDListW, pidl, uintptr(unsafe.Pointer(&buf[0])))
+	runtime.KeepAlive(buf)
+	call(pCoTaskMemFree, pidl)
+	if ok == 0 || buf[0] == 0 {
+		return
+	}
+	u.srv.EnqueuePaths([]string{windows.UTF16ToString(buf)})
+	u.invalidate()
+}
+
 func filepathJoin(dir, name string) string {
 	if strings.HasSuffix(dir, "\\") || strings.HasSuffix(dir, "/") {
 		return dir + name
@@ -483,6 +527,8 @@ func (u *sendUI) onClick(x, y int32) {
 			switch hit.kind {
 			case "choose":
 				u.chooseFiles()
+			case "choosefolder":
+				u.chooseFolder()
 			case "cancel":
 				u.srv.Cancel(hit.id)
 				u.invalidate()
